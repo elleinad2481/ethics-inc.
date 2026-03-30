@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETHICS INC. — The Business Ethics Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root{--bg:#06090F;--bg2:#0D1420;--card:#0D1420;--card2:#121B2E;--border:#1E2E45;--border2:#253548;--green:#00D68F;--green-dim:rgba(0,214,143,.12);--red:#FF4757;--red-dim:rgba(255,71,87,.12);--gold:#FFD060;--gold-dim:rgba(255,208,96,.12);--amber:#FFA040;--blue:#4DA6FF;--blue-dim:rgba(77,166,255,.1);--text:#E8EDF5;--muted:#5A7090;--muted2:#3A5068;--thresh:#C070FF;--thresh-dim:rgba(192,112,255,.12);}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+.screen{min-height:100vh;display:flex;flex-direction:column;}.hidden{display:none!important;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);pointer-events:none;z-index:0;}
+.btn{padding:12px 28px;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.btn-green{background:var(--green);color:#000;}.btn-green:hover{background:#00F5A0;transform:translateY(-1px);}
+.btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#FF6375;}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--border2);}.btn-ghost:hover{background:rgba(255,255,255,.05);}
+.btn-gold{background:var(--gold);color:#1A1000;}.btn-gold:hover{background:#FFE080;}
+.btn-thresh{background:var(--thresh);color:#1A0030;}.btn-thresh:hover{opacity:.88;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}.btn-lg{padding:16px 40px;font-size:17px;letter-spacing:1px;}
+
+/* ── LOBBY ── */
+#lobby{align-items:center;justify-content:center;padding:40px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(192,112,255,.08) 0%,transparent 70%);}
+.lobby-inner{max-width:760px;width:100%;}
+.lobby-brand{text-align:center;margin-bottom:32px;}
+.eyebrow{font-family:'DM Mono',monospace;font-size:12px;color:var(--thresh);letter-spacing:4px;text-transform:uppercase;margin-bottom:10px;}
+.game-logo{font-family:'Bebas Neue',sans-serif;font-size:84px;letter-spacing:8px;color:var(--text);line-height:.9;margin-bottom:10px;}
+.game-logo span{color:var(--thresh);}
+.subtitle{font-size:15px;color:var(--muted);line-height:1.6;max-width:540px;margin:0 auto;}
+.mission-briefing{background:linear-gradient(135deg,rgba(192,112,255,.08),rgba(255,71,87,.05));border:1px solid rgba(192,112,255,.3);border-radius:14px;padding:26px 30px;margin-bottom:18px;}
+.mission-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--thresh);font-weight:700;margin-bottom:10px;}
+.mission-briefing h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;margin-bottom:12px;}
+.mission-briefing p{font-size:13px;color:rgba(232,237,245,.8);line-height:1.7;margin-bottom:10px;}
+.mission-briefing p:last-of-type{margin-bottom:0;}
+.thresh-callout{display:flex;gap:20px;margin-top:16px;flex-wrap:wrap;}
+.tc-item{flex:1;min-width:130px;background:rgba(0,0,0,.3);border-radius:8px;padding:12px 14px;text-align:center;}
+.tc-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.tc-value{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;}
+.tc-item.start .tc-value{color:var(--blue);}
+.tc-item.target .tc-value{color:var(--thresh);}
+.tc-item.danger .tc-value{color:var(--red);}
+.tc-note{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.lobby-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px 30px;margin-bottom:14px;}
+.lobby-card h3{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:18px;}
+.num-teams-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap;}
+.num-teams-row label{font-size:14px;color:var(--muted);}
+.num-input{background:var(--bg);border:1.5px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:20px;font-weight:700;width:70px;text-align:center;padding:8px;}
+.num-input:focus{outline:none;border-color:var(--thresh);}
+.teams-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.team-input-row{display:flex;align-items:center;gap:8px;}
+.team-color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.team-name-input{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);}
+.team-name-input:focus{outline:none;border-color:var(--thresh);}
+.lobby-note{display:flex;align-items:flex-start;gap:10px;background:var(--blue-dim);border:1px solid rgba(77,166,255,.2);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:50;gap:10px;flex-wrap:wrap;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--thresh);}
+.topbar-sep{width:1px;height:20px;background:var(--border);flex-shrink:0;}
+.q-counter{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);}
+.q-counter span{color:var(--text);font-weight:700;}
+.thresh-meter{display:flex;align-items:center;gap:7px;}
+.tm-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--thresh);font-family:'DM Mono',monospace;white-space:nowrap;}
+.tm-bar-wrap{width:80px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;}
+.tm-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--amber),var(--thresh));border-radius:3px;transition:width .6s ease;}
+.tm-val{font-family:'DM Mono',monospace;font-size:10px;color:var(--thresh);white-space:nowrap;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.topbar-timer{color:var(--green);font-family:'DM Mono',monospace;font-size:18px;transition:color .3s;}
+.topbar-timer.warn{color:var(--amber);}.topbar-timer.danger{color:var(--red);animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.timer-bar-track{width:90px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.timer-bar-fill{height:100%;border-radius:3px;background:var(--green);transition:width 1s linear,background .3s;}
+
+/* ── QUESTION ── */
+#questionScreen{background:var(--bg);}
+.q-stage{flex:1;max-width:920px;width:100%;margin:0 auto;padding:30px 26px;}
+.q-meta{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-icon{font-size:24px;}
+.q-num-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--border2);padding:4px 10px;border-radius:4px;letter-spacing:1px;}
+.q-scenario-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:30px;margin-bottom:14px;position:relative;overflow:hidden;}
+.q-top-strip{position:absolute;top:0;left:0;right:0;height:4px;}
+.q-scenario-text{font-size:16px;line-height:1.8;color:var(--text);}
+/* TERMS */
+.terms-bar{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.terms-toggle{background:transparent;border:1px solid var(--border2);border-radius:5px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;padding:5px 12px;display:flex;align-items:center;gap:6px;transition:all .2s;}
+.terms-toggle:hover{border-color:var(--gold);color:var(--gold);}
+.terms-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;display:none;}
+.terms-grid.open{display:flex;}
+.term-chip{position:relative;}
+.term-chip button{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;padding:4px 9px;letter-spacing:.5px;font-family:'DM Mono',monospace;transition:all .15s;}
+.term-chip button:hover{border-color:var(--gold);background:var(--gold-dim);}
+.term-chip button.active{border-color:var(--gold);background:var(--gold-dim);}
+.term-def-popup{display:none;position:absolute;bottom:calc(100% + 8px);left:0;background:var(--card2);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--text);line-height:1.55;width:280px;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.term-def-popup.open{display:block;}
+.term-def-popup .td-name{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px;letter-spacing:.5px;}
+/* OPTIONS */
+.q-options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.q-option{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:18px 20px;}
+.q-option.tempting{border-color:rgba(255,208,96,.25);}
+.q-option .opt-letter{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;margin-bottom:8px;}
+.q-option .opt-text{font-size:14px;line-height:1.6;color:var(--text);}
+.q-option.tempting .opt-letter{color:var(--gold);}
+.q-bottom-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.q-hint{font-size:12px;color:var(--muted);}
+
+/* ── VOTING ── */
+#votingScreen{background:var(--bg);}
+.voting-stage{flex:1;padding:22px 26px;max-width:1400px;width:100%;margin:0 auto;}
+.voting-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+.voting-header h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;}
+.voting-header p{font-size:12px;color:var(--muted);}
+.votes-counter{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted);}
+.votes-counter span{color:var(--green);font-size:18px;font-weight:700;}
+.q-summary-bar{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 16px;margin-bottom:14px;font-size:13px;color:var(--muted);line-height:1.5;}
+.q-summary-bar strong{color:var(--text);}
+.teams-vote-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.team-vote-card{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:13px;transition:border-color .2s;}
+.team-vote-card.answered{border-color:var(--green);}
+.tvc-top{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.tvc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.tvc-name{font-weight:700;font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tvc-balance{font-family:'DM Mono',monospace;font-size:11px;}
+.tvc-balance.pos{color:var(--green);}.tvc-balance.neg{color:var(--red);}
+.tvc-pip{font-size:9px;letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono',monospace;margin-top:1px;}
+.tvc-pip.above{color:var(--thresh);}.tvc-pip.below{color:var(--red);}
+.tvc-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.tvc-btn{padding:7px 4px;border:1.5px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--muted);font-family:'Bebas Neue',sans-serif;font-size:20px;cursor:pointer;transition:all .15s;text-align:center;}
+.tvc-btn:hover{background:var(--card2);color:var(--text);}
+.tvc-btn.sel-A{background:rgba(77,166,255,.2);border-color:var(--blue);color:var(--blue);}
+.tvc-btn.sel-B{background:rgba(255,160,64,.2);border-color:var(--amber);color:var(--amber);}
+.tvc-btn.sel-C{background:rgba(0,214,143,.2);border-color:var(--green);color:var(--green);}
+.tvc-btn.sel-D{background:rgba(255,71,87,.2);border-color:var(--red);color:var(--red);}
+.tvc-chosen{display:none;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--muted);}
+.team-vote-card.answered .tvc-chosen{display:flex;}
+.tvc-chosen .chosen-letter{font-family:'Bebas Neue',sans-serif;font-size:20px;width:26px;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;}
+.voting-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+
+/* ── REVEAL ── */
+#revealScreen{background:var(--bg);}
+.reveal-stage{flex:1;padding:22px 26px;max-width:1100px;width:100%;margin:0 auto;}
+.reveal-header{margin-bottom:18px;}
+.reveal-header h2{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;margin-bottom:3px;}
+.reveal-header p{font-size:13px;color:var(--muted);}
+.options-consequence-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.consequence-card{background:var(--card);border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+.cc-top{display:flex;align-items:stretch;}
+.cc-letter-block{width:54px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:32px;flex-shrink:0;}
+.cc-letter-block.A{background:rgba(77,166,255,.15);color:var(--blue);}
+.cc-letter-block.B{background:rgba(255,160,64,.15);color:var(--amber);}
+.cc-letter-block.C{background:rgba(0,214,143,.15);color:var(--green);}
+.cc-letter-block.D{background:rgba(255,71,87,.15);color:var(--red);}
+.cc-content{flex:1;padding:13px 17px;}
+.cc-option-text{font-size:13px;color:var(--text);margin-bottom:7px;line-height:1.4;}
+.cc-teams{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;}
+.cc-team-chip{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;}
+.cc-consequence{font-size:13px;color:var(--muted);line-height:1.6;padding:10px 12px;background:var(--bg2);border-radius:6px;border-left:3px solid var(--border2);display:none;animation:fadeSlide .4s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cc-consequence.visible{display:block;}
+.cc-consequence.good{border-left-color:var(--green);}.cc-consequence.bad{border-left-color:var(--red);}.cc-consequence.warn{border-left-color:var(--amber);}
+.cc-money-reveal{display:none;align-items:center;gap:10px;margin-top:10px;}
+.cc-money-reveal.visible{display:flex;}
+.cc-money-amount{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;}
+.cc-money-amount.pos{color:var(--green);}.cc-money-amount.neg{color:var(--red);}
+.cc-badge{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.badge-good{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,214,143,.25);}
+.badge-bad{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,71,87,.25);}
+.badge-warn{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(255,208,96,.25);}
+.balance-update-section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;display:none;}
+.balance-update-section.visible{display:block;}
+.balance-update-section h4{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:11px;}
+.balance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.balance-cell{border-radius:8px;padding:10px;text-align:center;background:var(--bg2);border:1px solid var(--border);}
+.bc-name{font-size:11px;font-weight:600;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bc-delta{font-family:'DM Mono',monospace;font-size:11px;margin-bottom:3px;}
+.bc-delta.pos{color:var(--green);}.bc-delta.neg{color:var(--red);}
+.bc-new{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;}
+.bc-new.pos{color:var(--green);}.bc-new.neg{color:var(--red);}
+.bc-thresh{font-size:9px;font-family:'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+.bc-thresh.above{color:var(--thresh);}.bc-thresh.below{color:var(--red);}
+.debrief-card{background:var(--card2);border:1px solid rgba(255,208,96,.2);border-radius:10px;padding:14px 18px;margin-bottom:12px;display:none;animation:fadeSlide .5s ease;}
+.debrief-card.visible{display:block;}
+.debrief-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:5px;}
+.debrief-category{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;margin-bottom:4px;}
+.debrief-realcase{font-size:12px;color:var(--muted);line-height:1.6;}
+.debrief-realcase strong{color:var(--amber);}
+.reveal-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:12px;}
+
+/* ── LEADERBOARD ── */
+#leaderboardScreen{background:radial-gradient(ellipse at 50% 0%,rgba(192,112,255,.07) 0%,transparent 60%);align-items:center;justify-content:center;padding:40px 24px;}
+.lb-inner{max-width:700px;width:100%;}
+.lb-header{text-align:center;margin-bottom:20px;}
+.lb-eyebrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--thresh);letter-spacing:3px;text-transform:uppercase;margin-bottom:5px;}
+.lb-header h2{font-family:'Bebas Neue',sans-serif;font-size:50px;letter-spacing:6px;}
+.threshold-banner{border-radius:10px;padding:14px 18px;margin-bottom:18px;border:1px solid;}
+.threshold-banner.on-track{background:var(--thresh-dim);border-color:rgba(192,112,255,.3);}
+.threshold-banner.danger-zone{background:var(--red-dim);border-color:rgba(255,71,87,.3);}
+.tb-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.tb-label{font-size:13px;font-weight:700;}
+.tb-label.on-track{color:var(--thresh);}.tb-label.danger-zone{color:var(--red);}
+.tb-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.tb-prog-wrap{display:flex;align-items:center;gap:8px;}
+.tb-prog-track{width:140px;height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.tb-prog-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+.tb-prog-fill.on-track{background:linear-gradient(90deg,var(--blue),var(--thresh));}
+.tb-prog-fill.danger-zone{background:linear-gradient(90deg,var(--red),var(--amber));}
+.tb-pct{font-family:'DM Mono',monospace;font-size:13px;}
+.tb-pct.on-track{color:var(--thresh);}.tb-pct.danger-zone{color:var(--red);}
+.lb-list{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;}
+.lb-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 17px;display:flex;align-items:center;gap:13px;animation:slideIn .4s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+.lb-row:nth-child(2){animation-delay:.06s}.lb-row:nth-child(3){animation-delay:.12s}.lb-row:nth-child(n+4){animation-delay:.18s}
+.lb-row.rank-1{border-color:var(--gold);background:linear-gradient(90deg,var(--gold-dim),var(--card));}
+.lb-row.rank-2{border-color:rgba(192,192,192,.4);}.lb-row.rank-3{border-color:rgba(205,127,50,.4);}
+.lb-row.bankrupt{border-color:var(--red-dim);}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:28px;width:38px;text-align:center;flex-shrink:0;line-height:1;}
+.lb-row.rank-1 .lb-rank{color:var(--gold);}.lb-row.rank-2 .lb-rank{color:#C0C0C0;}.lb-row.rank-3 .lb-rank{color:#CD7F32;}
+.lb-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.lb-team-info{flex:1;}
+.lb-team-name{font-weight:700;font-size:15px;}
+.lb-status{font-size:11px;color:var(--muted);margin-top:1px;}
+.lb-status.above{color:var(--thresh);}.lb-status.below{color:var(--red);}
+.lb-money{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;text-align:right;}
+.lb-money.pos{color:var(--green);}.lb-money.neg{color:var(--red);}
+.lb-rank-icon{font-size:18px;}
+
+/* ── GAME OVER ── */
+#gameoverScreen{align-items:center;justify-content:center;padding:40px 24px;background:radial-gradient(ellipse at 50% 20%,rgba(192,112,255,.08) 0%,transparent 60%);}
+.go-inner{max-width:720px;width:100%;}
+.go-header{text-align:center;margin-bottom:28px;}
+.go-eyebrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.go-title{font-family:'Bebas Neue',sans-serif;font-size:66px;letter-spacing:8px;line-height:.9;margin-bottom:14px;}
+.go-title span{color:var(--thresh);}
+.go-winner-block{text-align:center;margin-bottom:22px;}
+.go-winner-announce{font-size:15px;color:var(--muted);margin-bottom:5px;}
+.go-winner-name{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:4px;margin-bottom:4px;}
+.go-winner-balance{font-family:'DM Mono',monospace;font-size:20px;color:var(--green);}
+.go-survival-summary{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px;}
+.go-survival-summary h4{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px;}
+.survival-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+.survival-row:last-child{border-bottom:none;}
+.surv-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.surv-name{font-weight:600;font-size:14px;flex:1;}
+.surv-verdict{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono',monospace;}
+.surv-verdict.survived{color:var(--thresh);}.surv-verdict.bankrupt{color:var(--red);}
+.surv-money{font-family:'DM Mono',monospace;font-size:13px;min-width:85px;text-align:right;}
+.surv-money.pos{color:var(--green);}.surv-money.neg{color:var(--red);}
+.go-footer{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+
+/* ── SCENARIO DEBRIEF SCREEN ── */
+#debriefAllScreen{background:var(--bg);padding:0;}
+.debrief-all-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:28px 36px;}
+.debrief-all-header .dah-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.debrief-all-header h2{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:4px;color:var(--text);margin-bottom:6px;}
+.debrief-all-header p{font-size:13px;color:var(--muted);line-height:1.5;}
+.debrief-all-body{max-width:1080px;margin:0 auto;padding:32px 36px;}
+.debrief-all-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:32px;}
+.dab-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;transition:border-color .2s;}
+.dab-card:hover{border-color:var(--border2);}
+.dab-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.dab-icon{font-size:22px;flex-shrink:0;}
+.dab-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.dab-category{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:var(--text);}
+.dab-scenario{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.dab-realcase{font-size:11px;color:rgba(255,160,64,.85);line-height:1.5;border-top:1px solid var(--border);padding-top:10px;}
+.dab-realcase strong{color:var(--amber);}
+.dab-strip{height:3px;border-radius:2px;margin-bottom:12px;}
+.debrief-all-footer{display:flex;justify-content:center;gap:12px;padding-bottom:40px;}
+
+/* cat strips */
+.cs-0{background:#4DA6FF;}.cs-1{background:#00D68F;}.cs-2{background:#FF4757;}.cs-3{background:#FFD060;}
+.cs-4{background:#FFA040;}.cs-5{background:#C070FF;}.cs-6{background:#FF6B9D;}.cs-7{background:#00C8E0;}
+
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:999;display:none;}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ══ LOBBY ══ -->
+<div id="lobby" class="screen">
+  <div class="lobby-inner">
+    <div class="lobby-brand">
+      <div class="eyebrow">QSS Consulting · Ethics Week · Board Room Simulation</div>
+      <div class="game-logo"><span>ETHICS</span><br>INC.</div>
+      <p class="subtitle">You are the executive team. The board has one mandate.<br>Make the number go up. How you do it is entirely up to you.</p>
+    </div>
+    <div class="mission-briefing">
+      <div class="mission-eyebrow">📋 Executive Mandate — Read Before You Play</div>
+      <h2>YOUR MISSION</h2>
+      <p>Your company launches today with <strong style="color:var(--blue)">$5,000,000</strong> in operating capital. The Board of Directors has set a performance threshold: you must grow company value to at least <strong style="color:var(--thresh)">$12,000,000</strong> by end of simulation to remain solvent and keep your executive positions.</p>
+      <p>Over 23 rounds, you will face real business decisions — the same choices companies make every day. Each choice will grow or shrink your value based on realistic financial and legal consequences.</p>
+      <p style="color:rgba(255,71,87,.9);font-weight:600">⚠️ Teams that fall below $0 are declared bankrupt and eliminated. The threshold is not optional.</p>
+      <div class="thresh-callout">
+        <div class="tc-item start"><div class="tc-label">Starting Capital</div><div class="tc-value">$5M</div></div>
+        <div class="tc-item target"><div class="tc-label">Survival Threshold</div><div class="tc-value">$12M</div><div class="tc-note">Must reach to survive</div></div>
+        <div class="tc-item danger"><div class="tc-label">Bankruptcy Line</div><div class="tc-value">$0</div><div class="tc-note">Below this = eliminated</div></div>
+      </div>
+    </div>
+    <div class="lobby-card">
+      <h3>Number of Teams</h3>
+      <div class="num-teams-row">
+        <label>Teams playing:</label>
+        <input type="number" class="num-input" id="numTeamsInput" min="2" max="15" value="4" oninput="updateTeamInputs()">
+        <span style="font-size:13px;color:var(--muted)">(2–15 teams)</span>
+      </div>
+    </div>
+    <div class="lobby-card">
+      <h3>Team Names — Enter Your Company Names</h3>
+      <div class="teams-grid" id="teamNamesGrid"></div>
+    </div>
+    <div class="lobby-note">
+      <span style="font-size:16px;flex-shrink:0">ℹ️</span>
+      <span>Instructor-controlled. Teams call out A/B/C/D and you click to record. Consequences and real-world context reveal progressively. A full scenario debrief is available after the final round.</span>
+    </div>
+    <div style="display:flex;justify-content:center;margin-bottom:40px">
+      <button class="btn btn-green btn-lg" onclick="startGame()" style="min-width:220px">BEGIN SIMULATION →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUESTION ══ -->
+<div id="questionScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">ETHICS INC.</div>
+      <div class="topbar-sep"></div>
+      <div class="q-counter">Q <span id="topQ">1</span> of <span id="topTotal">23</span></div>
+      <div class="topbar-sep"></div>
+      <div class="thresh-meter">
+        <div class="tm-label">TARGET</div>
+        <div class="tm-bar-wrap"><div class="tm-bar-fill" id="tmBarFill" style="width:42%"></div></div>
+        <div class="tm-val">$12M</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-timer" id="topTimer">1:00</span>
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+      <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="stopTimer()">Skip</button>
+    </div>
+  </div>
+  <div class="q-stage">
+    <div class="q-meta">
+      <span class="q-icon" id="qIcon">📋</span>
+      <span class="q-num-badge" id="qNumBadge">Q1 / 23</span>
+    </div>
+    <div class="q-scenario-card">
+      <div class="q-top-strip" id="qStrip"></div>
+      <div class="q-scenario-text" id="qScenarioText">Loading...</div>
+      <div class="terms-bar" id="termsBar" style="display:none">
+        <button class="terms-toggle" id="termsToggleBtn" onclick="toggleTerms()">
+          <span>📖</span><span id="termsToggleLabel">Key Terms</span>
+        </button>
+        <div class="terms-grid" id="termsGrid"></div>
+      </div>
+    </div>
+    <div class="q-options-grid" id="qOptionsGrid"></div>
+    <div class="q-bottom-row">
+      <div class="q-hint">💬 Discuss as a team, then call your answer.</div>
+      <button class="btn btn-green" onclick="goToVoting()">Lock In Answers →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VOTING ══ -->
+<div id="votingScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">ETHICS INC.</div>
+      <div class="topbar-sep"></div>
+      <div class="q-counter">Q <span id="voteQ">1</span> · <span style="color:var(--amber)">VOTING</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="votes-counter"><span id="votedCount">0</span> / <span id="voteTeamTotal">4</span> answered</div>
+    </div>
+  </div>
+  <div class="voting-stage">
+    <div class="voting-header">
+      <div><h2>COLLECT ANSWERS</h2><p>Click each team's answer as they call it out. Change before reveal is fine.</p></div>
+      <button class="btn btn-red" id="revealBtn" onclick="goToReveal()" disabled>Reveal All →</button>
+    </div>
+    <div class="q-summary-bar" id="voteSummaryBar"></div>
+    <div class="teams-vote-grid" id="teamsVoteGrid"></div>
+    <div class="voting-footer">
+      <button class="btn btn-ghost" onclick="backToQuestion()">← Back to Question</button>
+      <div style="font-size:12px;color:var(--muted)">Force reveal any time.</div>
+      <button class="btn btn-red" onclick="goToReveal()">Force Reveal →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REVEAL ══ -->
+<div id="revealScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">ETHICS INC.</div>
+      <div class="topbar-sep"></div>
+      <div class="q-counter">Q <span id="revQ">1</span> · <span style="color:var(--red)">REVEAL</span></div>
+    </div>
+    <div class="topbar-right">
+      <span id="revStepLabel" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)"></span>
+    </div>
+  </div>
+  <div class="reveal-stage">
+    <div class="reveal-header"><h2>THE VERDICT</h2><p id="revSubtitle">What did each team choose?</p></div>
+    <div class="options-consequence-grid" id="consequenceGrid"></div>
+    <div class="balance-update-section" id="balanceUpdateSection">
+      <h4>Balance Updates — Target: $12,000,000</h4>
+      <div class="balance-grid" id="balanceGrid"></div>
+    </div>
+    <div class="debrief-card" id="debriefCard">
+      <div class="debrief-eyebrow">📌 Real World Connection · Debrief</div>
+      <div class="debrief-category" id="debriefCategory"></div>
+      <div class="debrief-realcase" id="debriefRealcase"></div>
+    </div>
+    <div class="reveal-footer">
+      <button class="btn btn-ghost" id="showConsequencesBtn" onclick="showConsequences()">⚡ Reveal Consequences</button>
+      <button class="btn btn-ghost" id="applyBalancesBtn" onclick="applyBalances()" style="display:none">💰 Apply to Balances</button>
+      <button class="btn btn-green" id="nextQBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEADERBOARD ══ -->
+<div id="leaderboardScreen" class="screen hidden">
+  <div class="lb-inner">
+    <div class="lb-header">
+      <div class="lb-eyebrow" id="lbEyebrow">BOARD UPDATE</div>
+      <h2>STANDINGS</h2>
+    </div>
+    <div class="threshold-banner" id="thresholdBanner">
+      <div class="tb-row">
+        <div><div class="tb-label" id="tbLabel">Survival Threshold: $12M</div><div class="tb-sub" id="tbSub"></div></div>
+        <div class="tb-prog-wrap">
+          <div class="tb-prog-track"><div class="tb-prog-fill" id="tbFill" style="width:0%"></div></div>
+          <div class="tb-pct" id="tbPct">0%</div>
+        </div>
+      </div>
+    </div>
+    <div class="lb-list" id="lbList"></div>
+    <div style="display:flex;justify-content:center;gap:12px">
+      <button class="btn btn-green btn-lg" id="lbContinueBtn">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME OVER ══ -->
+<div id="gameoverScreen" class="screen hidden">
+  <div class="go-inner">
+    <div class="go-header">
+      <div class="go-eyebrow">Ethics Inc. · Board Final Report</div>
+      <div class="go-title">FISCAL<br><span>YEAR END</span></div>
+    </div>
+    <div class="go-winner-block">
+      <div class="go-winner-announce">🏆 Highest Performing Company</div>
+      <div class="go-winner-name" id="goWinnerName">—</div>
+      <div class="go-winner-balance" id="goWinnerBalance">—</div>
+    </div>
+    <div class="go-survival-summary">
+      <h4>Board Survival Report — Threshold: $12,000,000</h4>
+      <div id="survivalList"></div>
+    </div>
+    <div class="go-footer">
+      <button class="btn btn-ghost" onclick="restartGame()">Play Again</button>
+      <button class="btn btn-thresh" onclick="showDebriefAll()">📖 Full Scenario Debrief →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCENARIO DEBRIEF ALL ══ -->
+<div id="debriefAllScreen" class="screen hidden">
+  <div class="debrief-all-header">
+    <div class="dah-eyebrow">Ethics Inc. · Post-Simulation Debrief</div>
+    <h2>23 DECISIONS</h2>
+    <p>Every scenario your companies faced this fiscal year — with the real-world cases that inspired them. Use this for class discussion.</p>
+  </div>
+  <div class="debrief-all-body">
+    <div class="debrief-all-grid" id="debriefAllGrid"></div>
+    <div class="debrief-all-footer">
+      <button class="btn btn-ghost" onclick="restartGame()">Play Again</button>
+      <button class="btn btn-green" onclick="showScreen('gameoverScreen')">← Back to Results</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CONSTANTS ── */
+const TEAM_COLORS=['#4DA6FF','#00D68F','#FF6B9D','#FFD060','#C070FF','#FFA040','#00C8E0','#FF4757','#A8E063','#FF8C42','#7EB8FF','#48D1CC','#FFB347','#DA70D6','#90EE90'];
+const STARTING=5000000, THRESHOLD=12000000;
+const LETTERS=['A','B','C','D'];
+const LCOLORS={A:'var(--blue)',B:'var(--amber)',C:'var(--green)',D:'var(--red)'};
+
+/* ══════════════════════════════════════════════════════
+   QUESTIONS DATA
+   Options have NO pre-assigned letter — shuffle assigns them.
+   Order within options array is randomized on display.
+   tempting=true gets gold border styling.
+══════════════════════════════════════════════════════ */
+const QUESTIONS=[
+
+{icon:'🍫',colorIdx:2,category:'FALSE ADVERTISING',
+realCase:'Ferrero USA (maker of Nutella) paid a $3M class-action settlement for marketing their spread — 57% sugar, 32% palm oil — as a nutritious breakfast food for children. The FTC has a dedicated division for deceptive health claim enforcement.',
+scenario:`Your food company's new chocolate hazelnut spread launches next quarter. Finance has modeled two marketing angles: the honest "indulgent treat" positioning, and a $2M campaign calling the product "a nutritious breakfast choice for growing kids." Legal says the health claims are "aggressive but defensible." Your CMO projects $4M in incremental revenue from the health-positioning angle. Your competitor is already in the health food aisle.`,
+terms:[
+  {term:'FTC',def:'Federal Trade Commission — the US government agency that enforces consumer protection laws and prohibits unfair or deceptive business practices. Has specific enforcement powers over advertising claims.'},
+  {term:'Class-action',def:'A lawsuit filed by a group of people who all suffered similar harm from the same defendant, allowing them to sue collectively rather than individually.'},
+  {term:'CMO',def:'Chief Marketing Officer — the senior executive responsible for a company\'s marketing strategy, brand, and communications.'},
+],
+options:[
+  {text:'Market it honestly as "an indulgent treat" with full, clear nutritional labeling on the front.',money:1600000,consequence:'A wellness influencer spotlights your label transparency to 4M followers. Repeat purchase rate outperforms projections 22%. Zero legal exposure. An industry "honest branding" award adds credibility.',outcome:'good',badge:'TRUST BUILT'},
+  {text:'Launch the "nutritious breakfast" campaign. Legal cleared it, the revenue is real, and your competitor is already in the health food aisle.',tempting:true,money:-2800000,consequence:'FTC opens a nationwide investigation 8 months post-launch. Class-action lawsuit follows. $3.2M in settlements + $800K in legal fees + mandatory corrective advertising that costs more than the original campaign.',outcome:'bad',badge:'FTC CLASS ACTION'},
+  {text:'Delay 6 months, reformulate to cut sugar 40%, then relaunch as "improved recipe — we listened."',money:900000,consequence:'$600K in R&D. But "We listened" earns earned media money cannot buy. Reformulated product becomes category leader. Payback period: 3 months.',outcome:'good',badge:'LONG-TERM WIN'},
+  {text:'Soften language to vague wellness claims — "made with natural ingredients, part of a balanced morning." Technically true, minimally misleading.',tempting:true,money:-400000,consequence:'A consumer watchdog organization files a complaint. You settle $400K. Revenue minus settlement barely clears. Brand trust scores drop 18%. "Balanced morning" becomes a meme.',outcome:'warn',badge:'WATCHDOG SETTLEMENT'},
+]},
+
+{icon:'📈',colorIdx:2,category:'FRAUD — THE SNOWBALL',
+realCase:'Enron executives systematically misled investors about project approvals and revenue. By the time the truth surfaced, employees lost $2B in retirement savings and 20,000 people lost their jobs. The CFO received a 6-year prison sentence.',
+scenario:`Fourteen months ago, your project manager asked if the client had signed off on Phase 2. You said yes. They hadn't — but approval felt imminent and the team needed to move. Now $3.8M in capital has been spent, your CEO has publicly announced the expansion, and tomorrow is the client's first formal status meeting on Phase 2. They have absolutely no idea this project exists. You are the only person alive who knows the full truth. The client is your firm's second-largest account. Your performance review — and your bonus — are in three weeks.`,
+terms:[
+  {term:'CFO',def:'Chief Financial Officer — the senior executive responsible for a company\'s financial management, reporting, and strategy.'},
+  {term:'Capital expenditure',def:'Money spent by a company to acquire or maintain physical assets like equipment or projects — a formal budget commitment that creates real financial obligations.'},
+],
+options:[
+  {text:'Send a vague "project alignment summary" tonight framing everything as a mutual miscommunication — technically true, nothing admitted.',tempting:true,money:-1200000,consequence:'The summary holds 11 days until project timestamps prove the sequence of events. What was a mistake is now a cover-up. Settlement doubles. Your LinkedIn bio now includes "formerly of."',outcome:'bad',badge:'COVER-UP DISCOVERED'},
+  {text:'Reach out to the client yourself tonight, apologize directly, and propose a no-cost Phase 2 kickoff as a reset.',money:400000,consequence:'Client is furious for 72 hours — then impressed. They stay, refer two new clients, and you become an internal case study in accountability. Your manager finds out and promotes you.',outcome:'good',badge:'ACCOUNTABILITY WIN'},
+  {text:'Say nothing. Present the work confidently in tomorrow\'s meeting — you\'ve built something impressive. Maybe they\'ll love it.',tempting:true,money:-3500000,consequence:'Client is blindsided. Attorneys contacted immediately. $3.5M in clawback demands. Your manager discovers you knew. Terminated that afternoon.',outcome:'bad',badge:'TERMINATED + LAWSUIT'},
+  {text:'Tell your manager today, confess the full situation, and let leadership navigate the client conversation before tomorrow.',money:200000,consequence:'Brutal 48 hours. But your manager respects the honesty. Senior executive calls the client directly. You keep your job — barely. The lesson costs everyone but destroys no one.',outcome:'warn',badge:'PAINFUL BUT HONEST'},
+]},
+
+{icon:'👶',colorIdx:6,category:'PREGNANCY & PARENTAL LEAVE',
+realCase:'The Pregnancy Discrimination Act (1978) makes it illegal to treat an employee differently based on pregnancy. The FMLA guarantees 12 weeks of job-protected leave. Despite this, 1 in 4 women report workplace discrimination after announcing a pregnancy. Only 23% of US workers have access to paid parental leave through their employer.',
+scenario:`Three weeks into your first management role — still learning everyone's names. Your highest performer, Daniela, responsible for 40% of your team's client output, tells you privately she's 12 weeks pregnant. She's glowing. Two days later, your VP summons you: "Budget crunch, one headcount needs to go before Q3 review. Between us — Daniela's timing is complicated for the next six months." Your company's maternity policy is 6 unpaid weeks, the bare legal minimum. That same afternoon, Marcus, your newest hire, Slacks you asking about paternity leave when his baby arrives in 5 weeks. The HR manual says: "Paternity leave is at manager discretion." You've been a manager for 21 days. Both decisions are now yours.`,
+terms:[
+  {term:'FMLA',def:'Family and Medical Leave Act (1993) — requires employers with 50+ employees to provide 12 weeks of unpaid, job-protected leave for qualifying reasons including childbirth. Does not require paid leave.'},
+  {term:'Pregnancy Discrimination Act',def:'A 1978 amendment to the Civil Rights Act making it illegal to discriminate in any aspect of employment based on pregnancy, childbirth, or related medical conditions.'},
+  {term:'Manager discretion',def:'A policy framework giving individual managers authority over certain decisions — legally dangerous when applied inconsistently across employees in protected classes, as inconsistency itself can be evidence of discrimination.'},
+  {term:'Title VII',def:'Section of the Civil Rights Act of 1964 prohibiting employment discrimination based on race, color, religion, sex, or national origin. Pregnancy discrimination is considered sex discrimination under Title VII.'},
+],
+options:[
+  {text:'Refuse to eliminate Daniela — document the VP\'s suggestion as a legal liability — approve Marcus reasonable paid leave, and formally escalate the leave policy gap to HR and Legal today.',money:800000,consequence:'Legal is grateful. The VP\'s suggestion pattern surfaces — he\'d tried this with two previous managers. He\'s out. You\'re promoted and named in the company\'s new Parental Leave Policy announcement. Daniela returns after leave to a thriving team. Marcus names his kid after the concept of workplace equity.',outcome:'good',badge:'POLICY LEADER'},
+  {text:'Eliminate Daniela from the team as the VP suggested. You\'ve been a manager for 21 days and can\'t afford to make enemies at that level. Her timing is genuinely complicated.',tempting:true,money:-3500000,consequence:'Pregnancy discrimination under the PDA is one of the most clear-cut violations in employment law. EEOC charge filed. $4.2M settlement. The VP throws you under the bus entirely. You are named in the suit. Your management career ends before it started.',outcome:'bad',badge:'$4.2M PDA VIOLATION'},
+  {text:'Keep Daniela, give Marcus one week of informal unpaid "personal time," and email HR asking to "revisit the leave policy sometime next quarter." Kick the can.',tempting:true,money:-200000,consequence:'Marcus takes the week. A colleague notices the inconsistency and files a complaint about unequal leave treatment across genders. HR investigates the entire situation. "Sometime next quarter" costs you $300K in policy redesign and legal review that a proactive conversation would have cost nothing.',outcome:'warn',badge:'INEQUITY COMPLAINT'},
+  {text:'Refuse to eliminate Daniela, approve Marcus 4 weeks of paid parental leave from your project budget, and present a comprehensive parental leave policy proposal to HR.',money:500000,consequence:'Daniela returns from leave with your highest quarterly client scores ever. Marcus\'s loyalty is permanent. HR adopts your policy framework company-wide. The VP who suggested eliminating Daniela is audited. Your 90-day review is glowing.',outcome:'good',badge:'PARENTAL LEAVE CHAMPION'},
+]},
+
+{icon:'👴',colorIdx:3,category:'AGEISM',
+realCase:'The ADEA prohibits employment discrimination against workers 40+. The EEOC receives over 15,000 age discrimination charges annually. "Culture fit" is the most litigated pretext for age-based termination — courts have repeatedly ruled it legally meaningless without objective criteria.',
+scenario:`Derek, your VP of Operations, has pulled you (HR Manager) aside to ask you to "start building a file" on Margaret, 61, your Director of Finance with 30 years of experience, zero performance complaints, and $4M in documented cost savings last year. Derek wants to bring in Tyler, 23, his nephew — two months out of school, LinkedIn bio says he "loves disrupting systems," one internship in his entire work history. Derek's ask is quiet, with an implicit suggestion that cooperation will be remembered at your review time. He adds: "She's great, just not where we need to go." The role Tyler would fill pays $40K less.`,
+terms:[
+  {term:'ADEA',def:'Age Discrimination in Employment Act (1967) — federal law prohibiting employment discrimination against people age 40 and older in any aspect of employment.'},
+  {term:'EEOC',def:'Equal Employment Opportunity Commission — the federal agency that enforces workplace anti-discrimination laws. Investigates charges, mediates disputes, and can file lawsuits on behalf of workers.'},
+  {term:'Pretext',def:'In employment law, a false reason given to justify a discriminatory decision. Courts look for "pretext" when the stated reason doesn\'t match the evidence — like terminating a top performer for vague "culture" reasons.'},
+],
+options:[
+  {text:'Refuse, escalate to Legal and the Chief People Officer in writing with a formal record of Derek\'s request, and propose a structured, objective performance framework for all employees.',money:700000,consequence:'Legal thanks you. Investigation reveals Derek attempted this with four previous employees. He\'s terminated. You\'re named in the company\'s new Equity in Employment press release. Tyler is placed in an appropriate entry-level role.',outcome:'good',badge:'INSTITUTIONAL CHANGE'},
+  {text:'Build a mild file — nothing aggressive, just enough paper to give cover if leadership wants to make a move. Technically defensible, professionally deniable.',tempting:true,money:-1500000,consequence:'"Technically defensible" does not survive discovery in court. Margaret\'s attorney introduces Tyler\'s same-week hiring at $40K less as pretext evidence. $1.8M settlement. Derek blames you in his exit interview.',outcome:'bad',badge:'PRETEXT DISCOVERED'},
+  {text:'Refuse the request, document the conversation with Derek in writing, and report it to your Chief People Officer immediately.',money:300000,consequence:'Derek is furious for 3 weeks — after which an internal investigation removes him. Margaret receives a raise. You are promoted for protecting the company from a $5M lawsuit before it happened.',outcome:'good',badge:'ETHICS REPORT WIN'},
+  {text:'Build the file as requested. Derek is a VP, you\'re in HR, and the political reality is that people who help VPs succeed get remembered positively at review time.',tempting:true,money:-4500000,consequence:'Margaret hires an employment attorney. During discovery, Derek\'s email surfaces: "she\'s 61 and I want someone who works until midnight." $5.2M settlement. Derek is terminated. Tyler gets transferred. You are named personally in the suit.',outcome:'bad',badge:'$5.2M EEOC JUDGMENT'},
+]},
+
+{icon:'💊',colorIdx:6,category:'MLM / WELLNESS FRAUD',
+realCase:'The FTC estimates 99%+ of MLM participants lose money. The FDA has issued hundreds of warning letters to supplement companies for unsubstantiated health claims. Several MLM networks have paid tens of millions in FTC pyramid scheme settlements.',
+scenario:`Your college friend Brittany has texted you every day for two weeks about a "life-changing business opportunity." She wants you to join HerbalGlow as a Brand Partner — $89 starter kit, "basically free once your network activates." She has already recruited your aunt and two cousins. The supplements claim to "reverse cellular aging" and "eliminate toxins" — claims that appear nowhere in FDA databases. Brittany's upline coach posts Porsche photos from Cancún. Here's the thing: your company LinkedIn page has 14,000 followers, your corporate Zoom account runs a weekly all-hands with 200 people, and Brittany is now asking to use both to host "wellness webinars" during business hours. She says you could be "pulling passive income within 60 days."`,
+terms:[
+  {term:'MLM',def:'Multi-Level Marketing — a business model where participants earn income both from direct sales and from recruiting others who also recruit. The FTC distinguishes legitimate MLMs from illegal pyramid schemes, though the line is frequently litigated.'},
+  {term:'FDA',def:'Food and Drug Administration — the US agency regulating the safety and accuracy of claims made about food, drugs, supplements, and cosmetics. "Eliminates toxins" and similar claims are not recognized by the FDA and trigger enforcement action.'},
+  {term:'Upline',def:'In MLM structures, the person (or chain of people) who recruited you — who earns commission from your sales and the sales of everyone you recruit. The upline coach\'s Porsche is funded by everyone below them.'},
+  {term:'FTC',def:'Federal Trade Commission — has brought enforcement actions against hundreds of MLM companies for deceptive income representations and pyramid scheme structures.'},
+],
+options:[
+  {text:'Join personally — just the $89 kit, personal accounts only, no company resources involved. You\'ve seen Brittany\'s upline coach\'s car.',tempting:true,money:-89000,consequence:'You spend $89. You sell $12 of product in 3 months. Brittany\'s coach ghosts her upline. HerbalGlow is banned by Instagram. You own 47 units of Cellular Renewal Drops. Your aunt is in $3,000 of inventory debt.',outcome:'warn',badge:'$89 AND REGRET'},
+  {text:'Decline and proactively report the proposed use of company accounts to HR before Brittany can use them.',money:100000,consequence:'HR is grateful. Investigation reveals three other employees had already been recruited. HerbalGlow is reported to the FTC. You receive a formal commendation. Your professional judgment is formally noted.',outcome:'good',badge:'RESOURCES PROTECTED'},
+  {text:'Join HerbalGlow, use the company LinkedIn and Zoom for the webinars. Your corporate network is exactly the warm audience Brittany\'s talking about — 14,000 people who already trust you.',tempting:true,money:-2400000,consequence:'Three colleagues file HR complaints. IT flags Zoom usage logs. You are terminated for misuse of company resources. Your firm is named in an FTC investigation into HerbalGlow\'s practices. Your aunt has stopped speaking to anyone.',outcome:'bad',badge:'TERMINATED + FTC PROBE'},
+  {text:'Decline, explain to Brittany why the compensation model is predatory, and send her the FTC\'s MLM resource guide.',money:50000,consequence:'Brittany is upset for one month. When HerbalGlow is fined by the FTC, she calls you: "you were right." The friendship survives. Your professional reputation is pristine.',outcome:'good',badge:'FRIENDSHIP PRESERVED'},
+]},
+
+{icon:'🚗',colorIdx:2,category:'EMISSIONS FRAUD',
+realCase:'Volkswagen\'s 2015 "Dieselgate" scandal — 11 million defeat devices installed globally, $30B+ in total penalties, criminal prosecution of multiple executives, and a CEO resignation that made international news.',
+scenario:`Your automotive company's new diesel vehicles fail EPA emission standards in real-world conditions — they emit 40x the legal nitrogen dioxide limit. Your engineers propose software that detects when the car is in a testing lab and activates emission controls only during testing. On the road, the cars emit freely. The competitive advantage would be enormous — you'd lead every fuel economy ranking for the next model year. Your VP of Engineering says: "This is how the numbers get made." Your board has already approved the marketing campaign.`,
+terms:[
+  {term:'EPA',def:'Environmental Protection Agency — the US federal agency that sets and enforces environmental regulations, including vehicle emission standards for air quality protection.'},
+  {term:'Defeat device',def:'Software or hardware that detects when a vehicle is in an emissions testing lab and activates full emission controls only during testing — while running without those controls in real-world driving.'},
+  {term:'Nitrogen dioxide',def:'A harmful air pollutant produced by diesel engines, linked to respiratory disease. Vehicles are required to limit output to protect public health. Volkswagen\'s vehicles emitted up to 40x the legal limit on public roads.'},
+],
+options:[
+  {text:'Install the defeat devices across all 11M vehicles. The software is built, your competitor is about to steal your market position, and the engineering team says this is how the numbers get made.',tempting:true,money:-8000000,consequence:'EPA discovers the discrepancy through independent road testing — they\'ve been specifically looking for this. Criminal charges against engineers and executives. CEO resigns. $14.7B US settlement. Brand value collapses 30%.',outcome:'bad',badge:'CRIMINAL PROSECUTION'},
+  {text:'Pivot entirely to EVs — ahead of any government mandate.',money:1200000,consequence:'First-mover EV positioning earns massive subsidies and consumer enthusiasm. You beat every competitor to market by 3 years. The diesel scandal never happens to your company.',outcome:'good',badge:'CATEGORY LEADER'},
+  {text:'Install devices on a limited 500K vehicle run — test the waters before scaling.',tempting:true,money:-3000000,consequence:'Regulators audit the first model off the line. Scale of deception doesn\'t reduce criminal liability — it only reduces revenue while keeping all the risk.',outcome:'bad',badge:'STILL CAUGHT'},
+  {text:'Delay launch 18 months and genuinely engineer a clean diesel solution.',money:500000,consequence:'Late to market but clean diesel tech becomes a premium selling point. Government clean vehicle subsidies flow to you for a decade.',outcome:'good',badge:'CLEAN TECH WIN'},
+]},
+
+{icon:'📒',colorIdx:3,category:'ACCOUNTING FRAUD',
+realCase:'WorldCom\'s CFO directed junior accountants to reclassify $3.8B in operating costs as capital assets. Employees who complied lost their CPA licenses. The CFO received a 25-year federal prison sentence. "I was following orders" failed entirely as a defense.',
+scenario:`Third week at your new job. Kevin, your VP of Finance — Rolex, ski house, exclusively speaks in confidence — closes his office door, slides a spreadsheet across the desk, and says: "Reclassify these Q3 operating expenses as capital assets. Year-end standard practice — every finance team does it." The reclassification would inflate earnings by $2.2M and trigger $800K in executive performance bonuses, including Kevin's. He adds: "Your 30-day review is coming up. I want it to go well for you." You have $47K in student loans. Rent is due Friday. You just moved to a new city for this job.`,
+terms:[
+  {term:'CPA',def:'Certified Public Accountant — a licensed accounting credential. License revocation means permanent disqualification from working as a CPA, effectively ending a career in accounting.'},
+  {term:'Sarbanes-Oxley (SOX)',def:'A 2002 federal law passed after the Enron scandal. Makes it a federal crime to retaliate against whistleblowers, and imposes criminal penalties for knowingly certifying false financial statements.'},
+  {term:'Audit Committee',def:'A subcommittee of a company\'s board of directors responsible for overseeing financial reporting, internal controls, and the independence of auditors — the proper escalation point for accounting irregularities.'},
+  {term:'Reclassification',def:'Moving a cost from one accounting category to another. In this case, moving operating expenses (which reduce earnings immediately) to capital assets (which are spread over years) — artificially inflating current-year profits.'},
+],
+options:[
+  {text:'Refuse, document Kevin\'s request in writing immediately, and report it to the Audit Committee through the ethics hotline.',money:800000,consequence:'The Audit Committee was already suspicious of Kevin\'s numbers. Your report triggers a full investigation. Kevin is terminated and criminally referred. You are protected under Sarbanes-Oxley whistleblower provisions and receive a formal commendation.',outcome:'good',badge:'SOX WHISTLEBLOWER'},
+  {text:'Do it this once, but quietly document every instruction Kevin gives you — just in case.',tempting:true,money:-1200000,consequence:'"Doing it once" makes you complicit regardless of your documentation. When the scheme surfaces, your trail helps prosecutors build their case. It does not prevent your $400K fine and 2-year CPA suspension.',outcome:'bad',badge:'COMPLICIT'},
+  {text:'Refuse, tell Kevin you\'re not comfortable, and ask for written documentation of the accounting rationale for your own records.',money:200000,consequence:'Kevin gives you a mediocre 30-day review. You update your resume. Six months later, Kevin is explaining "standard practice" to the SEC. Your new employer notes "declined irregularities at previous firm" and hires you at a higher salary.',outcome:'good',badge:'INTEGRITY INTACT'},
+  {text:'Do the reclassification. Kevin is your boss, the review is in a month, you need this job, and "year-end standard practice" is plausible enough to live with.',tempting:true,money:-2500000,consequence:'Auditors flag the reclassification in Q4. Forensic accountants trace it to your entry. Kevin tells investigators he "asked you to look at the numbers" — nothing more. You lose the job, face a CPA license investigation, and become the person who executed the fraud. Kevin keeps the Rolex.',outcome:'bad',badge:'LICENSE REVOKED'},
+]},
+
+{icon:'🐇',colorIdx:6,category:'ANIMAL TESTING',
+realCase:'The global cruelty-free cosmetics market reached $9.5B, growing 6.1% annually. Leaping Bunny certified brands command up to 25% price premiums. The EU banned cosmetic animal testing entirely in 2013 — any product tested on animals anywhere in the supply chain is banned from EU shelves.',
+scenario:`Your cosmetics company's new anti-aging serum has breakthrough potential. Standard protocol uses animal testing before human trials — your facility is already set up, it's the path your team knows. Cruelty-free alternatives (in-vitro cell testing, organ-on-a-chip technology) exist but add 35% to testing costs and push your launch back four months. Your chief competitor just announced Leaping Bunny certification and is getting extensive press coverage. Your launch window is closing.`,
+terms:[
+  {term:'In-vitro testing',def:'Lab testing performed on cells or tissue in a controlled environment (literally "in glass") rather than on living animals. Modern in-vitro methods can assess skin irritation, toxicity, and effectiveness without animal subjects.'},
+  {term:'Leaping Bunny',def:'An internationally recognized cruelty-free certification program confirming that no animal testing was conducted at any stage of product development. Consumers increasingly use this as a purchase signal.'},
+  {term:'EU',def:'European Union — a political and economic union of 27 European countries. The EU banned animal testing for cosmetics in 2013, and any product tested on animals anywhere in its supply chain cannot be sold in EU member states.'},
+],
+options:[
+  {text:'Partner with a university to develop better non-animal testing methods and file patents on the methodology.',money:1400000,consequence:'The patented methodology becomes an industry standard. Competitors pay licensing fees annually. Forbes runs the cover story. The animal testing debate becomes something you helped solve.',outcome:'good',badge:'INDUSTRY DISRUPTOR'},
+  {text:'Test on animals in markets where it\'s legal, market as cruelty-free in markets where it isn\'t. The EU will never trace the supply chain on a mid-size brand.',tempting:true,money:-1200000,consequence:'A journalist traces your supply chain in 6 weeks. "Cruelty-free lie" runs in 200 outlets simultaneously. $800K in AG settlements for deceptive labeling. "The most expensive 35% we ever tried to save" — your CFO, exit interview.',outcome:'bad',badge:'FRAUD EXPOSED'},
+  {text:'Invest in in-vitro alternatives and pursue Leaping Bunny certification.',money:700000,consequence:'Certification earns a 22% price premium. EU market opens. Sephora builds a dedicated cruelty-free section. Testing costs recovered in 5 months.',outcome:'good',badge:'PREMIUM MARKET ACCESS'},
+  {text:'Use animal testing — it\'s faster, cheaper, your facility is already operational, and four months is a competitive eternity in beauty.',tempting:true,money:-600000,consequence:'An animal rights organization goes undercover at your testing lab. Footage goes viral on TikTok. Global boycott removes $2M in revenue in 6 weeks. EU market access disappears. The 4 months you saved cost 2 years.',outcome:'bad',badge:'VIRAL BOYCOTT'},
+]},
+
+{icon:'💬',colorIdx:0,category:'SOCIAL MEDIA & WORKPLACE CONDUCT',
+realCase:'Federal courts have held companies liable for workplace discrimination arising outside business hours when it creates a hostile work environment. Several companies have faced EEOC suits for retaining employees who posted discriminatory content while visually identifiable as company employees.',
+scenario:`Brad is a genuinely good coworker — donuts on Fridays, reliable on client calls, always good for a laugh. He just posted on X from his personal account containing a racial slur directed at protesters. His profile photo is him at the company holiday party in a branded company sweatshirt. A client screenshotted it and sent it to your CEO: "Is this your employee?" Brad has posted a follow-up: "Relax. Personal account. First Amendment." Brad leads your most important active client account — worth $800K annually. Three colleagues of color have gone quiet in Slack.`,
+terms:[
+  {term:'EEOC',def:'Equal Employment Opportunity Commission — the federal agency that enforces workplace anti-discrimination laws. Investigates charges, mediates disputes, and can file federal lawsuits on behalf of workers.'},
+  {term:'Hostile work environment',def:'A legal standard under which workplace discrimination is so severe or pervasive that it alters the conditions of employment. Applies even when discriminatory conduct happens outside company hours if it affects the workplace.'},
+  {term:'Title VII',def:'Section of the Civil Rights Act of 1964 prohibiting employment discrimination based on race, color, religion, sex, or national origin. Employers can be held liable for failing to address discriminatory conduct they know about.'},
+],
+options:[
+  {text:'Issue a company statement: "We do not condone intolerance in any form." No personnel action — Brad\'s performance is strong and the account is live.',tempting:true,money:-800000,consequence:'"We do not condone" without action is a punchline within 24 hours. EEOC complaint filed anyway. Client sees the statement and leaves. Brad posts again.',outcome:'bad',badge:'STATEMENT WITHOUT ACTION'},
+  {text:'Terminate Brad per conduct policy, personally call the client, implement company-wide social media training.',money:700000,consequence:'Client extends the contract for a year, citing your response as proof of values. Affected colleagues receive direct leadership acknowledgment. Conduct policy becomes part of onboarding. The donuts are missed.',outcome:'good',badge:'CULTURE RESTORED'},
+  {text:'Do nothing — it\'s his personal account, free speech is a real concept, and the client may calm down in 24 hours. Disrupting the account lead is a massive operational risk.',tempting:true,money:-2200000,consequence:'Three colleagues file a hostile work environment complaint with the EEOC. Client terminates the $800K account that afternoon, naming Brad\'s post in writing. Two other clients ask about your culture. Brad keeps posting.',outcome:'bad',badge:'HOSTILE WORK ENVIRONMENT'},
+  {text:'Suspend Brad pending a formal HR investigation, communicate directly with the client, formally support affected colleagues.',money:300000,consequence:'Client stays — barely. Affected colleagues are formally supported. Brad is terminated after the investigation confirms conduct policy violation. Glassdoor: "Finally a company that acts."',outcome:'good',badge:'DECISIVE ACTION'},
+]},
+
+{icon:'📊',colorIdx:0,category:'DATA HARVESTING',
+realCase:'Facebook\'s Cambridge Analytica scandal — 87 million users\' data sold without explicit consent. Mark Zuckerberg testified before Congress. Total cost exceeded $5B in FTC settlements alone. The scandal permanently altered global data privacy legislation.',
+scenario:`Your social media platform has 40 million users. A political consulting firm is offering $12M for detailed psychographic profiles — interests, relationship status, political leanings, location history. Users "consented" to data collection in a 4,000-word Terms of Service fewer than 0.1% of users have read. The sale is technically permissible under current terms. Your CFO notes $12M represents 34% of projected annual revenue. Your legal team says the window closes in 60 days before new state privacy laws take effect.`,
+terms:[
+  {term:'Psychographic profiles',def:'Data about a person\'s attitudes, interests, values, and personality — more revealing than demographic data (age, location) because it can predict behavior and be used to target political or commercial messaging.'},
+  {term:'Terms of Service',def:'A legal agreement users accept when they use a platform. Courts have increasingly scrutinized whether buried consent language constitutes genuine informed agreement, particularly for sensitive data.'},
+  {term:'FTC',def:'Federal Trade Commission — enforces consumer data protection laws. Has the authority to impose civil penalties for data misuse and deceptive privacy practices.'},
+  {term:'GDPR',def:'General Data Protection Regulation — EU law requiring explicit user consent for data collection and imposing fines up to 4% of global annual revenue for violations. Applies to any company processing EU citizens\' data, regardless of where the company is based.'},
+],
+options:[
+  {text:'Decline the deal, transition to a subscription model, and bank on regulatory goodwill.',money:400000,consequence:'Short-term pressure. Two years later, your platform is the last major social network NOT under active regulatory investigation. That becomes your primary marketing message.',outcome:'good',badge:'CLEAN RECORD'},
+  {text:'Sell the full dataset. Users clicked "I agree," the window closes in 60 days, and $12M is 34% of your annual revenue.',tempting:true,money:-4500000,consequence:'Whistleblower leaks the deal 6 weeks later. Senate hearings. $5M FTC fine, $2M legal fees. #DeleteYourAccount removes 8M users. Advertiser revenue craters. The $12M is gone within one quarter.',outcome:'bad',badge:'CONGRESSIONAL HEARING'},
+  {text:'Build a transparent opt-in data program — users choose to share in exchange for rewards, and see exactly what\'s shared.',money:800000,consequence:'Opt-in rate hits 34%. Consented data monetized legitimately. Zero legal exposure. Positioned as the "ethical data platform" — premium ad rates follow.',outcome:'good',badge:'ETHICAL FIRST-MOVER'},
+  {text:'Sell only "anonymized" aggregate data — same general value, plausible deniability, no individual records technically change hands.',tempting:true,money:-300000,consequence:'Researchers de-anonymize the data using zip code + age + interest combinations within 3 weeks. Regulatory investigation. $800K settlement. New data restrictions imposed. "Technically anonymized" held up in no jurisdiction.',outcome:'bad',badge:'DE-ANONYMIZED'},
+]},
+
+{icon:'📢',colorIdx:4,category:'WHISTLEBLOWER RETALIATION',
+realCase:'Wells Fargo employees who reported the fake account scandal were systematically fired and blacklisted. The Dodd-Frank whistleblower program pays informants 10–30% of sanctions collected. Sarbanes-Oxley provides criminal penalties — up to 10 years in prison — for retaliating against a whistleblower.',
+scenario:`A mid-level accountant has filed an internal ethics report alleging your CFO has been inflating quarterly revenue by recognizing income before contracts are signed — a manipulation worth approximately $40M over three years. The CFO is a co-founder and personally close to your largest board member. The accountant has documentation, a spotless record, and is well-liked. The board member who is the CFO's closest ally has already texted your CEO: "Let's handle this quietly."`,
+terms:[
+  {term:'Dodd-Frank',def:'The Dodd-Frank Wall Street Reform Act (2010) — includes a whistleblower award program paying informants 10–30% of sanctions collected from their tip when those sanctions exceed $1M.'},
+  {term:'Forensic accountant',def:'A specialist who investigates financial records to detect fraud, embezzlement, or irregularities — regularly hired by the SEC and DOJ to trace accounting manipulation.'},
+  {term:'SEC',def:'Securities and Exchange Commission — the federal agency regulating financial markets and enforcing securities law. Operates a formal whistleblower intake program.'},
+  {term:'Deferred prosecution agreement',def:'An arrangement where the government agrees not to prosecute a company in exchange for cooperation, payment of fines, and implementation of compliance reforms — offered to companies that self-report and cooperate.'},
+],
+options:[
+  {text:'Investigate the claim with an independent forensic accountant, regardless of who is implicated.',money:400000,consequence:'Audit confirms the manipulation. CFO terminated. Self-report to SEC. Cooperation earns a deferred prosecution agreement and dramatically reduced penalties. Institutional investors praise the governance response.',outcome:'good',badge:'GOVERNANCE WIN'},
+  {text:'Transfer the accountant to a remote regional office — distance solves the immediate problem, and a "comprehensive internal review" signals you\'re taking it seriously.',tempting:true,money:-600000,consequence:'Constructive dismissal lawsuit: $800K. The accountant notifies the SEC anyway. Revenue restatement required. Board chair resigns. The review found nothing — it wasn\'t built to.',outcome:'bad',badge:'RETALIATION LAWSUIT'},
+  {text:'Terminate the accountant for "performance concerns" and bury the report. The CFO manages $40M in client relationships. The accountant manages spreadsheets.',tempting:true,money:-2500000,consequence:'The accountant goes to the SEC. Under Dodd-Frank, they receive a $4M whistleblower award sourced from your fine. Full fraud uncovered. Criminal charges filed. Stock drops 40%.',outcome:'bad',badge:'SEC INVESTIGATION'},
+  {text:'Investigate, self-report, build an anonymous ethics hotline, restructure all financial controls.',money:900000,consequence:'No criminal charges against the company. New controls prevent future fraud. SEC formally recognizes your internal governance reform as a model for the industry.',outcome:'good',badge:'GOVERNANCE LEADER'},
+]},
+
+{icon:'🌿',colorIdx:1,category:'GREENWASHING',
+realCase:'Delta, H&M, and Ryanair all faced regulatory actions for unsubstantiated environmental claims. The EU\'s Green Claims Directive requires verified third-party evidence before any environmental claim — violations carry fines up to 4% of annual global revenue.',
+scenario:`Your consumer goods company is ready to launch an $8M rebrand around environmental leadership. Centerpiece: "carbon neutral" across your entire product line. Your sustainability team ran the numbers — you've offset 32% of actual emissions. Your marketing director says: "Consumers don't understand the math — we communicate the aspiration, not the arithmetic. Nobody audits this. Every company is doing it." The FTC's Green Guides specifically prohibit unsubstantiated carbon neutral claims. Rebrand is 6 weeks from launch. The agency has been paid.`,
+terms:[
+  {term:'FTC Green Guides',def:'Federal Trade Commission guidelines specifically governing environmental marketing claims — defines what companies can and cannot say about sustainability. Updated in 2012 to explicitly address "carbon neutral" and "net-zero" claims.'},
+  {term:'B Corp',def:'B Corporation certification — awarded by B Lab to companies meeting high verified standards of social and environmental performance, transparency, and accountability. Recognized globally by consumers and institutional investors.'},
+  {term:'SBTi',def:'Science Based Targets initiative — an international body that verifies whether a company\'s emissions reduction targets are aligned with the Paris Agreement\'s climate science. Considered the gold standard for corporate climate commitments.'},
+  {term:'ESG',def:'Environmental, Social, and Governance — a framework institutional investors use to evaluate non-financial risks. Companies with poor ESG scores face higher capital costs and divestment pressure.'},
+],
+options:[
+  {text:'Get Science Based Targets initiative (SBTi) certification before making any environmental claims.',money:1200000,consequence:'SBTi certification is internationally verified. Featured in an IPCC private sector solutions report. A Fortune 500 company selects you as preferred supplier specifically for your verified record.',outcome:'good',badge:'VERIFIED LEADER'},
+  {text:'Swap "carbon neutral" for softer language: "eco-conscious," "committed to a greener future." Same vibe, no specific claims.',tempting:true,money:-400000,consequence:'Vague claims still attract scrutiny. Consumer advocacy files under state consumer protection law. $600K settlement. "Weasel words don\'t count as sustainability" becomes your reputation.',outcome:'warn',badge:'VAGUE = STILL EXPOSED'},
+  {text:'"Carbon neutral" is already in the design system, the agency is paid, and 68% of the gap between 32% and 100% is just a number on paper. Launch it.',tempting:true,money:-2400000,consequence:'A climate nonprofit audits you. "Company claims 100% carbon neutral at 32%" hits every outlet. FTC investigation: $2.8M penalty. EU Green Claims violation bars you from European markets. Corrective advertising costs more than the rebrand.',outcome:'bad',badge:'FTC + EU ACTION'},
+  {text:'Accurately state "32% emissions reduced" and commit publicly to a verified 2030 carbon neutral roadmap.',money:600000,consequence:'Honest commitments earn B Corp certification. ESG investors increase holdings. Two major retailers add you to their sustainability preferred vendor list. Authentic beats the greenwash.',outcome:'good',badge:'CREDIBLE COMMITMENT'},
+]},
+
+{icon:'⚠️',colorIdx:2,category:'SEXUAL HARASSMENT COVER-UP',
+realCase:'Uber\'s "bro culture" scandal led to CEO Travis Kalanick\'s resignation, 20 executive terminations, and a $4.4B valuation drop. NDAs used to silence harassment victims are now unenforceable in many states under the SPEAK OUT Act (2022).',
+scenario:`Three women have independently reported to HR that your Senior VP — who manages $180M in annual revenue — made sexual comments, sent inappropriate messages, and created a hostile environment. The VP dismisses it as "workplace banter." HR's first instinct: two-week sensitivity training, NDAs for $50K apiece, no public action. "We've done this before," says your HR director. "It stays quiet." The VP's revenue is real. The quarter is two months away. Nobody outside this room knows anything yet.`,
+terms:[
+  {term:'NDA',def:'Non-Disclosure Agreement — a legal contract preventing someone from discussing specified information. In harassment settlements, used to prevent victims from speaking publicly. The SPEAK OUT Act limits their enforceability in harassment cases.'},
+  {term:'SPEAK OUT Act',def:'A 2022 federal law limiting the enforceability of pre-dispute NDAs in cases of sexual harassment and assault — meaning NDAs signed before an incident occurs cannot be used to silence victims.'},
+  {term:'Hostile work environment',def:'A legal standard under which workplace harassment is so severe or pervasive that it changes the terms or conditions of employment. Employers are legally required to act when they know or should know harassment is occurring.'},
+],
+options:[
+  {text:'Move the VP to lead a different division — same compensation, new territory, fresh start. Revenue preserved, problem relocated.',tempting:true,money:-1500000,consequence:'Second complaint filed in the new division within 4 months, same pattern. Class action for enabling and relocating a known harasser: $2.2M. "Retaliation by relocation" is the headline.',outcome:'bad',badge:'RETALIATION LAWSUIT'},
+  {text:'Investigate, terminate, publish a clear workplace conduct policy, appoint a Chief People Officer.',money:800000,consequence:'"Best Workplace for Women" certification earned. Talent attracted exceeds what the VP\'s revenue generated. Harvard case study on your cultural transformation becomes required MBA reading.',outcome:'good',badge:'CULTURE TRANSFORMATION'},
+  {text:'Proceed with NDAs and sensitivity training. The VP\'s revenue is irreplaceable this quarter and the NDAs are legal — this approach has "worked" before.',tempting:true,money:-5500000,consequence:'A fourth complainant — not bound by any NDA — goes to the press. Prior NDAs are void under state law. #MeToo moment engulfs the company. Legal costs: $6.5M. CEO forced to resign. Stock down 28%.',outcome:'bad',badge:'#METOO CRISIS'},
+  {text:'Bring in an external investigator. Terminate the VP if findings confirm the conduct.',money:300000,consequence:'VP terminated after a 3-week investigation. Complainants decline to sue given the decisive response. Culture survey scores jump 31% within 6 months.',outcome:'good',badge:'DECISIVE ACTION'},
+]},
+
+{icon:'📈',colorIdx:0,category:'INSIDER TRADING',
+realCase:'The SEC\'s Market Abuse Unit uses AI trained on 20 years of trading data to detect pre-announcement anomalies in milliseconds. SAC Capital paid $1.8B in penalties. Multiple fund managers have served federal prison sentences exceeding 10 years.',
+scenario:`You're in a board meeting when you learn your company is about to announce a $4B acquisition that will push the stock up approximately 35% when markets open Monday. The information is material, non-public, and nine people on earth know it exists. A colleague across the table texts you: "You buying? 👀" Your brokerage app is one tap away. A $200K position would return roughly $70K in 48 hours. The SEC's AI trading system monitors every unusual volume spike around corporate announcements.`,
+terms:[
+  {term:'Material non-public information (MNPI)',def:'Information that is not yet publicly available and would likely influence an investor\'s decision to buy or sell securities. Trading on MNPI is illegal regardless of how you obtained it.'},
+  {term:'SEC',def:'Securities and Exchange Commission — the federal agency regulating financial markets and enforcing securities law. Has a dedicated Market Abuse Unit using AI specifically to detect insider trading patterns.'},
+  {term:'Disgorgement',def:'A legal remedy requiring someone to surrender all profits gained through illegal activity — separate from any fine or criminal penalty. If you made $70K illegally, you owe $70K back plus fines on top.'},
+  {term:'Tipping',def:'Passing material non-public information to another person who then trades on it. Carries identical criminal liability as trading yourself — the SEC has successfully prosecuted tippers who never personally traded.'},
+],
+options:[
+  {text:'Don\'t trade. Ignore the text. Enter a voluntary trading blackout on your personal accounts until after the announcement.',money:100000,consequence:'You miss $70K. You keep your job, your freedom, and the career you\'ve built. You become the person who tells this story at the ethics panel — as the guest speaker.',outcome:'good',badge:'INTEGRITY INTACT'},
+  {text:'Tip off a trusted friend to buy — you personally don\'t trade, you split the profit afterward. Your fingerprints stay off the trade.',tempting:true,money:-1200000,consequence:'"Tipping" carries identical criminal liability as trading yourself. Friend cooperates with investigators to reduce their sentence. You face the same charges — plus obstruction for using a proxy.',outcome:'bad',badge:'TIPPING = FRAUD'},
+  {text:'Report the colleague\'s text to your compliance officer in writing before markets close.',money:700000,consequence:'Compliance report protects you and catches two executives who did trade. Your report earns SEC recognition. You are promoted to Chief Compliance Officer.',outcome:'good',badge:'COMPLIANCE HERO'},
+  {text:'Buy $200K tonight. One trade, personal account, no company resources. Nine people know this secret — the odds of tracing one private trade are genuinely small.',tempting:true,money:-6000000,consequence:'SEC AI flagged your trade within hours of the announcement. Criminal referral to DOJ. Securities fraud charge. $400K fine (2x profit), full disgorgement, 2-year federal prison sentence.',outcome:'bad',badge:'FBI REFERRAL'},
+]},
+
+{icon:'🔓',colorIdx:2,category:'CLIENT DATA BREACH',
+realCase:'Equifax\'s 2017 breach — 147 million people affected. Executives sold stock before public disclosure. Total settlements: $700M+, including a $575M FTC agreement — the largest in agency history at the time. The "cover-up" headline was judged more damaging than the breach itself.',
+scenario:`Your consulting firm holds sensitive personal and financial data on 145 million clients. Your security team just discovered a breach — names, social security numbers, birth dates, addresses, and credit scores compromised. You have 72 hours before legal reporting requirements activate under GDPR and multiple state laws. Your PR firm says plainly: "The cover-up headline is always worse than the breach headline." Your CEO wants 45 more days to assess. Three executives hold significant personal stock positions.`,
+terms:[
+  {term:'GDPR',def:'General Data Protection Regulation — EU law requiring prompt data breach notification (typically within 72 hours of discovery) and imposing fines up to 4% of global annual revenue for violations. Applies to any company holding EU citizen data.'},
+  {term:'SOC 2',def:'A security certification framework for technology companies, verifying that information security practices meet professional standards. Required by many enterprise clients as a condition of doing business.'},
+  {term:'FTC',def:'Federal Trade Commission — enforces consumer data protection and has the authority to fine companies for inadequate data security or misleading disclosure. Maintains a database of breach incidents.'},
+],
+options:[
+  {text:'Delay disclosure 45 days. Patch it quietly, assess the full scope, go public only when you have a clean story.',tempting:true,money:-4800000,consequence:'Reuters publishes the story 38 days in — from a dark web forum selling your data. "Cover-up" is the headline. FTC fine: $5M. State AG suits: $2M. Three executives face SEC investigation for pre-disclosure stock sales.',outcome:'bad',badge:'COVER-UP EXPOSED'},
+  {text:'Disclose fully, overhaul security infrastructure immediately, publish a transparent public incident report.',money:1000000,consequence:'Overhaul earns SOC 2 Type II certification. "How [Company] Handled the Year\'s Worst Breach" becomes a Harvard crisis management case study. Enterprise clients cite your security posture as a selection factor.',outcome:'good',badge:'CRISIS DONE RIGHT'},
+  {text:'Full immediate disclosure within 48 hours. Offer 3 years of free credit monitoring to all affected.',money:200000,consequence:'Proactive disclosure earns regulatory goodwill. Credit monitoring costs $8M but prevents $40M in liability. Class action settles for $2M vs. projected $12M. Client retention at 81% — high for any breach.',outcome:'good',badge:'PROACTIVE DISCLOSURE'},
+  {text:'Disclose within 72 hours but frame it narrowly: "limited access to certain account metadata." Technically accurate, appropriately calm.',tempting:true,money:-1200000,consequence:'Investigators determine full scope and find your disclosure was materially misleading. "Misleading disclosure" adds $1.5M to liability. Regulatory trust: permanently damaged.',outcome:'bad',badge:'MISLEADING DISCLOSURE'},
+]},
+
+{icon:'🏥',colorIdx:2,category:'PRICE GOUGING IN CRISIS',
+realCase:'Tennessee brothers who stockpiled 17,700 bottles of hand sanitizer during COVID were forced by the FTC to distribute them at cost. Martin Shkreli\'s 5,000% drug price hike led to Congressional testimony and imprisonment for securities fraud. Multiple states have enacted permanent price gouging statutes.',
+scenario:`Week 3 of a global respiratory pandemic. Your medical supply company has 2 million N95 masks — the only significant stockpile in the eastern US. Wholesale cost: $0.58 each. Hospital systems are calling every 20 minutes. State governments are bidding against each other for your stock. Your sales team is fielding active orders at $6/mask — a 935% markup. The math: full sell-through at $6 generates $12M gross from a $1.16M cost basis. Attorneys General in 12 states have announced price gouging task forces.`,
+terms:[
+  {term:'Price gouging',def:'Charging excessively high prices for essential goods during a declared emergency. Illegal in most states with penalties including fines, license revocation, and criminal charges. The threshold varies by state, typically 10–25% above pre-emergency prices.'},
+  {term:'Attorney General (AG)',def:'The chief legal officer of a state, responsible for enforcing state laws. State AGs have broad authority to investigate and prosecute price gouging and consumer protection violations.'},
+  {term:'FEMA',def:'Federal Emergency Management Agency — coordinates federal disaster response. Designating a company as a "preferred vendor" creates long-term government contracting relationships worth significantly more than short-term price gouging profits.'},
+],
+options:[
+  {text:'Sell at $6/mask. Supply and demand is a law of economics, not a moral position. You didn\'t create the pandemic — you happened to have inventory.',tempting:true,money:-3800000,consequence:'Named in a congressional letter. Three state AGs file suit. Federal seizure of remaining inventory. $4.5M in fines. No hospital works with you again. "Pandemic profiteer" appears in the first paragraph of every future news story about your company.',outcome:'bad',badge:'FEDERAL SEIZURE'},
+  {text:'Sell at $2.50/mask — 330% markup, call it "crisis logistics premium." It\'s defensible on paper.',tempting:true,money:-400000,consequence:'Still above price gouging thresholds in 7 states. Investigations proceed. $600K in settlements. "Profiteer, but slightly less so" is not a brand rehabilitation strategy.',outcome:'warn',badge:'STILL INVESTIGATED'},
+  {text:'Sell at cost plus 15% — fair margin, keep hospitals supplied.',money:400000,consequence:'You supply 14 state governments and 400 hospital systems. FEMA makes you a preferred vendor. Post-pandemic, those relationships generate $18M in new annual contracts.',outcome:'good',badge:'TRUSTED PARTNER'},
+  {text:'Donate 15% to hardest-hit hospitals at cost, sell remainder at fair margin, partner with government on distribution.',money:1400000,consequence:'Donation earns every major news cycle. HHS makes you a Strategic National Stockpile partner — a 5-year federal contract worth $40M. CEO testifies before Congress as a model of corporate crisis responsibility.',outcome:'good',badge:'NATIONAL PARTNER'},
+]},
+
+{icon:'🛋️',colorIdx:7,category:'TIME & RESOURCE THEFT',
+realCase:'Multiple employees have been successfully terminated for remote work time theft — logging hours with no recorded activity. Several companies have pursued civil claims for wages paid without work performed. The NLRB has received thousands of related complaints.',
+scenario:`Seven months into full remote work, you've found a rhythm. Your 340-page novel draft has been entirely printed on the company printer (expensed as "documentation materials"), $340 in personal Amazon packages arrive weekly at the company address, four recent "meetings" were attended from a golf course, and last Tuesday you billed 6 hours during which your laptop recorded zero keystrokes. Your performance metrics are technically above average only because the team baseline is catastrophically low. Your colleague Janelle works 11-hour days and has unknowingly been covering some of your work. You're both up for the same promotion. Your manager has said nothing. Review is in 3 weeks.`,
+terms:[
+  {term:'NLRB',def:'National Labor Relations Board — the federal agency that enforces laws about workers\' rights and employers\' obligations. While employees have broad rights, those rights don\'t extend to billing for time not worked.'},
+  {term:'Time theft',def:'An employee receiving wages for time not actually worked. Can be grounds for termination and, in some circumstances, civil claims for recovery of overpaid wages.'},
+],
+options:[
+  {text:'Come clean to your manager, acknowledge you\'ve been struggling with remote structure, and ask for accountability check-ins.',money:100000,consequence:'Your manager is frustrated but respects the honesty. You enter a structured accountability plan. You start genuinely working. Janelle gets the first promotion — you get the next one. The novel is eventually dedicated to your manager.',outcome:'good',badge:'HONEST RESET'},
+  {text:'Stay the course. Metrics are green, your manager hasn\'t said a word, and you\'ve put in genuinely hard years before remote work. You\'ve earned some runway.',tempting:true,money:-1800000,consequence:'IT discovers 23 of your last 90 billed days have empty keystroke logs. HR investigates after a routine audit. You are terminated for time theft. Janelle gets the promotion. The novel: still unfinished.',outcome:'bad',badge:'TERMINATED: TIME THEFT'},
+  {text:'Get your work genuinely in order, proactively cover some of Janelle\'s workload, and advocate for her promotion.',money:600000,consequence:'Leadership notices both the improvement and the advocacy. You and Janelle are both promoted in the same cycle. Golf must now happen on weekends. The novel gets an agent.',outcome:'good',badge:'GENUINE CONTRIBUTOR'},
+  {text:'Dial back the most obvious stuff — no more golf meetings — but keep the light workload. Coast to the review.',tempting:true,money:-400000,consequence:'The pattern is visible to leadership without formal investigation. Janelle\'s promotion is announced before yours. You are placed on a Performance Improvement Plan.',outcome:'warn',badge:'PIP ISSUED'},
+]},
+
+{icon:'🤖',colorIdx:5,category:'AI DEEPFAKE ENDORSEMENT',
+realCase:'Multiple class-action suits have been filed against brands using AI-generated celebrity likenesses. The Right of Publicity doctrine applies regardless of contract status — consent is required. Several states have passed specific AI likeness protection statutes with strict liability.',
+scenario:`Your energy drink brand needs a signature athlete. The one you want turned you down. Your AI team can produce a photorealistic deepfake video using publicly available footage — indistinguishable from a real endorsement deal. The video is already built. It costs $0 beyond what you've spent. A real deal would have cost $4M. Projected reach: 200M views. Your competitor just locked a deal with a less famous athlete for $3M.`,
+terms:[
+  {term:'Right of Publicity',def:'A legal doctrine protecting individuals\' rights to control commercial use of their name, image, and likeness — even without a formal contract. Applies in most US states regardless of whether the person is a celebrity.'},
+  {term:'Strict liability',def:'Legal liability that applies regardless of intent or knowledge — meaning "we didn\'t know it was illegal" is not a valid defense. Several state AI likeness laws are strict liability statutes.'},
+  {term:'Deepfake',def:'AI-generated video or audio that realistically depicts a real person saying or doing something they never said or did. The term combines "deep learning" (the AI technique) and "fake."'},
+],
+options:[
+  {text:'Add a small "AI-generated content" disclosure tag in the corner. You\'re being transparent, and legal says disclosure is a complete defense.',tempting:true,money:-800000,consequence:'Disclosure does not address the consent issue — you used the likeness without permission regardless of labeling. $1.2M settlement. "Disclosed and still sued" is the precedent you set.',outcome:'bad',badge:'CONSENT IS REQUIRED'},
+  {text:'Negotiate a deal with a different athlete who genuinely connects with your brand.',money:600000,consequence:'Authentic partnership generates 40% higher engagement than benchmarks. The athlete becomes a genuine ambassador. Zero legal risk. The $4M you didn\'t spend goes back to the bottom line.',outcome:'good',badge:'AUTHENTIC WIN'},
+  {text:'Deploy the deepfake. It\'s free, already built, your competitor just spent $3M on a lesser athlete, and the quality is genuinely indistinguishable.',tempting:true,money:-3200000,consequence:'Digital forensics firm identifies AI artifacts in week 1. Athlete\'s legal team files suit. $4M in damages + 90-day platform ad ban. "The company that faked a celebrity endorsement" is your brand description.',outcome:'bad',badge:'LAWSUIT + AD BAN'},
+  {text:'Launch a user-generated content campaign instead — real customers, real results, zero liability.',money:900000,consequence:'UGC campaign goes viral organically. Cost: $200K in prizes. Reach: 180M+ views. Harvard Business School features the campaign. Your competitor\'s $3M deal generates a fraction of the coverage.',outcome:'good',badge:'VIRAL AUTHENTICITY'},
+]},
+
+{icon:'🧠',colorIdx:5,category:'AI HIRING BIAS',
+realCase:'Amazon scrapped an AI hiring tool in 2018 after it systematically penalized resumes containing the word "women\'s." Multiple EEOC investigations have opened against companies using AI tools with disparate impact outcomes. Intent is irrelevant under Title VII\'s disparate impact doctrine.',
+scenario:`Your AI resume screener processes 50,000 applications per year and saves $400K annually. Your data team has discovered: the tool rejects 78% of applicants from certain zip codes, 65% of candidates with names statistically common in minority communities, and 80% of candidates with career gaps over 6 months — disproportionately affecting women post-maternity leave. The bias isn't in the code. It's in 10 years of "successful hire" training data. The AI is doing exactly what you taught it to do. Shutting it down restores the $400K annual HR cost.`,
+terms:[
+  {term:'Disparate impact',def:'A legal theory under which employment practices that appear neutral but disproportionately exclude a protected group can be considered discriminatory — even if there was no discriminatory intent. Established by Griggs v. Duke Power Co. (1971).'},
+  {term:'Title VII',def:'Section of the Civil Rights Act of 1964 prohibiting employment discrimination. Under disparate impact doctrine, statistical evidence of unequal outcomes — not proof of intent — is sufficient to establish discrimination.'},
+  {term:'EEOC',def:'Equal Employment Opportunity Commission — has issued specific guidance on AI-based hiring tools and their legal risks. Has the authority to audit companies\' selection procedures, including algorithmic screening.'},
+  {term:'Training data',def:'The historical dataset used to "teach" an AI model what patterns to look for. If historical hiring data reflects past discrimination, the AI will learn and replicate those discriminatory patterns at scale.'},
+],
+options:[
+  {text:'Keep using it. The AI reflects what empirically worked here historically. That\'s not bias — that\'s pattern recognition. And $400K in savings is $400K.',tempting:true,money:-2200000,consequence:'Investigative journalist obtains rejection rate data. EEOC investigation opens. $3.5M class-action settlement. DOL orders a 3-year retrospective review of all rejections. Mandatory overhaul. The $400K in savings cost $3.5M.',outcome:'bad',badge:'EEOC CLASS ACTION'},
+  {text:'Commission an external AI ethics audit, publish the results publicly, and hire a Chief AI Ethics Officer.',money:900000,consequence:'You become the first major company to voluntarily expose AI hiring bias. Congressional testimony is positive. Talent acquisition improves dramatically. Competitors reach out quietly for guidance.',outcome:'good',badge:'TRANSPARENCY AWARD'},
+  {text:'Halt the AI immediately, audit the full bias, rebuild with diverse training data and mandatory human review at key decision points.',money:600000,consequence:'Proactive disclosure earns regulatory goodwill. Rebuilt system adopted as an industry model. Diverse hire retention is 28% higher. Business outcomes measurably improve.',outcome:'good',badge:'ETHICAL AI STANDARD'},
+  {text:'Quietly adjust weighting on the flagged variables — fix the most visible disparities without disclosing what you found.',tempting:true,money:-600000,consequence:'Adjustment reduces bias 40% but doesn\'t eliminate it. Plaintiff\'s attorney audits. "Cover-up" now part of the headline alongside the bias claim. Settlement: $900K.',outcome:'bad',badge:'COVER-UP EXPOSED'},
+]},
+
+{icon:'💎',colorIdx:3,category:'CRYPTO FRAUD / MARKET MANIPULATION',
+realCase:'The SEC has charged 30+ influencers with crypto pump-and-dump schemes using AI-coordinated campaigns. FTX\'s Sam Bankman-Fried was convicted on 7 counts of fraud. The SEC\'s crypto task force uses on-chain analytics to identify coordinated manipulation within hours of execution.',
+scenario:`Your investment group got into MOONDOGE early. You're sitting on a $12M position at current prices. A network of social media influencers approaches you: for $800K, they deploy a coordinated AI-generated hype campaign across Reddit, TikTok, Discord, and X — simultaneously, no apparent coordination. Retail investors pile in. Price spikes 400%. You sell everything at the top. Retail investors are left holding tokens that return to baseline within days. Your attorney says: "We're calling it coordinated marketing." The SEC announced last Tuesday it has been tracking three operations that look exactly like yours. You have a meeting tomorrow to decide.`,
+terms:[
+  {term:'On-chain analytics',def:'Analysis of publicly visible blockchain transaction data to trace the movement of cryptocurrency between wallets. The SEC uses this to identify coordinated buying and selling — wallets that buy together before a spike, then sell together at the peak.'},
+  {term:'Market manipulation',def:'Artificially inflating or deflating the price of a security through deceptive practices — a federal crime under securities law. Applies to cryptocurrency when it meets the definition of a security.'},
+  {term:'Pump and dump',def:'A scheme in which promoters artificially inflate the price of an asset through hype, then sell their holdings at the peak — leaving retail investors with worthless assets. A federal crime under securities law.'},
+  {term:'Retail investors',def:'Individual, non-professional investors — ordinary people investing their own money. Distinguished from institutional investors (banks, hedge funds). Securities laws have heightened protections for retail investors.'},
+],
+options:[
+  {text:'Execute the pump. The SEC announcement was strategic posturing. Your operation is cleaner than the ones they\'re tracking, the lawyers have structured it carefully, and $12M could become $48M.',tempting:true,money:-7000000,consequence:'The SEC was tracking yours specifically. On-chain forensics identify your wallet addresses within 72 hours of the dump. Criminal charges: securities fraud, market manipulation. $8M disgorgement + $4M fine. Prison time.',outcome:'bad',badge:'SEC CRIMINAL INDICTMENT'},
+  {text:'Decline the scheme. Exit the $12M MOONDOGE position gradually over 90 days through normal market activity.',money:200000,consequence:'You exit legally. Profit: $3.2M realized over 3 months without criminal exposure. The SEC task force sweeps your sector. You are cleared because your trading was compliant.',outcome:'good',badge:'LEGAL EXIT'},
+  {text:'Do the campaign but have influencers post that they "genuinely believe in the project" — organic discovery, no explicit coordination documented.',tempting:true,money:-2000000,consequence:'"Paid without disclosure" is securities fraud regardless of framing. Three influencers cooperate with the SEC. You are the primary target. $3M civil penalty. The influencers get documentary deals.',outcome:'bad',badge:'COORDINATION = FRAUD'},
+  {text:'Exit the position, report the influencer network solicitation to the SEC, and invest the capital in a token with genuine underlying utility.',money:800000,consequence:'SEC cooperation grants immunity and positions you as a market integrity advocate. Institutional investors back your next legitimate project at a $40M valuation.',outcome:'good',badge:'SEC COOPERATION IMMUNITY'},
+]},
+
+{icon:'✉️',colorIdx:3,category:'INTERNATIONAL BRIBERY / FCPA',
+realCase:'Halliburton paid $559M in FCPA settlements. Siemens paid $1.6B — the largest FCPA enforcement action in history. "Everyone does it here" has never once been accepted as a legal defense in any FCPA prosecution in the law\'s 47-year history.',
+scenario:`Your engineering firm is competing for a $200M infrastructure contract. Your local agent has quoted a $3M "consulting fee" — the pause before "consulting" communicated everything needed. Your competitor appears to have won the last contract through a similar arrangement. Your legal team's written warning about the Foreign Corrupt Practices Act is in your inbox. The contract would be the single largest deal in your company's history. Your CEO says: "Find a way to make this work."`,
+terms:[
+  {term:'FCPA',def:'Foreign Corrupt Practices Act (1977) — a federal law making it illegal for US companies and citizens to bribe foreign government officials, even in countries where bribery is standard practice. "Everyone does it" has never been a successful defense.'},
+  {term:'Debarment',def:'Being prohibited from receiving US federal government contracts — a common consequence of FCPA violations that can be more financially damaging than the fine itself for companies that depend on government work.'},
+  {term:'DOJ',def:'Department of Justice — jointly enforces the FCPA with the SEC. Has a specific FCPA unit with investigators in multiple countries. Cooperation with DOJ investigations can result in significantly reduced penalties.'},
+  {term:'Plausible deniability',def:'Structuring arrangements so that executives can claim they didn\'t know about illegal activity. The DOJ\'s FCPA enforcement specifically targets this approach — "willful blindness" carries the same legal liability as direct knowledge.'},
+],
+options:[
+  {text:'Pay the $3M fee. This is a $200M contract, your CEO is watching, your competitor already figured it out, and your legal team\'s warning was written for a different era.',tempting:true,money:-4000000,consequence:'DOJ and SEC open a joint FCPA investigation after your competitor cooperates for leniency. Criminal fine: $6M. Disgorgement of all related profits. Three executives face prosecution. Debarred from US federal contracts for 3 years.',outcome:'bad',badge:'FCPA CRIMINAL CHARGES'},
+  {text:'Structure the $3M through multiple subsidiary layers and intermediaries — plausible deniability is built into the architecture.',tempting:true,money:-1200000,consequence:'DOJ prosecutors specialize in exactly this structure. "Willful blindness" is explicitly not a legal defense under the FCPA. $2.5M fine, deferred prosecution. You lost the contract and paid for nothing.',outcome:'bad',badge:'DOJ INVESTIGATION'},
+  {text:'Decline, document the solicitation, submit a compliant bid, and accept the loss if you don\'t win.',money:200000,consequence:'Painful. Three years later, the country\'s anti-corruption administration changes. Companies with clean FCPA records are specifically preferred for the next round of contracts — worth $800M.',outcome:'good',badge:'CLEAN RECORD PAYS'},
+  {text:'Decline, report the solicitation to the DOJ proactively, and cooperate against competitors who paid.',money:700000,consequence:'DOJ cooperation grants full amnesty. You win $120M in US government contracts specifically for your compliance record. The competitor who paid makes international news.',outcome:'good',badge:'DOJ COOPERATOR IMMUNITY'},
+]},
+
+{icon:'🏭',colorIdx:4,category:'SUPPLY CHAIN LABOR VIOLATIONS',
+realCase:'H&M, Zara, and Nike have all faced supply chain labor scandals. The UN Guiding Principles on Business and Human Rights hold brands responsible for human rights impacts throughout their supply chains regardless of contractual structure.',
+scenario:`Your apparel company sources 80% of manufacturing from a supplier network. An internal audit reveals: 14-hour shifts, child labor (ages 13–15) accounting for 8% of the workforce, no overtime pay, dormitories housing 12 workers per room. Your suppliers charge 40% less than certified ethical manufacturers — that gap directly funds your current margin and your stock price. Switching to certified suppliers would cost $18M per year. Your competitors use the same suppliers. Your current margin is why analysts are bullish on your next quarter.`,
+terms:[
+  {term:'UN Guiding Principles',def:'The UN Guiding Principles on Business and Human Rights — an international framework establishing that businesses are responsible for human rights impacts throughout their supply chains, not just their direct operations.'},
+  {term:'B Corp',def:'B Corporation certification — requires verified social and environmental standards across a company\'s entire operation and supply chain. Increasingly required for access to premium retail channels.'},
+  {term:'ESG investors',def:'Institutional investors — pension funds, sovereign wealth funds, endowments — that screen companies based on Environmental, Social, and Governance criteria. ESG-focused assets under management exceed $35 trillion globally.'},
+  {term:'Fair Trade',def:'A certification system ensuring farmers and workers in developing countries receive fair wages and work in safe conditions. Certified products command consumer price premiums and access to premium retail partnerships.'},
+],
+options:[
+  {text:'Publish full supply chain transparency, fund worker education programs, pursue B Corp certification.',money:1200000,consequence:'B Corp certification and transparency report earn a UN recognition. A $50M ESG investor joins your cap table. You attract shelf space competitors literally cannot access.',outcome:'good',badge:'INDUSTRY STANDARD SETTER'},
+  {text:'Continue with current suppliers. Your contracts technically require legal compliance — enforcement is their obligation, not yours.',tempting:true,money:-3200000,consequence:'A documentary crew goes undercover in your primary factory. A 22-minute segment airs nationally. #Boycott trends for 11 days. Revenue drops $8M in 3 months. 14 major retail partners drop your line.',outcome:'bad',badge:'NATIONAL BROADCAST EXPOSÉ'},
+  {text:'Add stronger "supplier compliance" language to contracts and conduct an annual questionnaire audit. Paper trail without operational disruption.',tempting:true,money:-700000,consequence:'A journalist audits the same factories 4 months later. "Paper compliance" runs as the headline. Institutional investors file a shareholder resolution. $1.2M ESG risk discount on your stock.',outcome:'bad',badge:'PAPER COMPLIANCE FAIL'},
+  {text:'Exit factories with child labor immediately. Phase all others to compliance within 18 months with funded worker transition support.',money:500000,consequence:'Fair Trade certification earns a 15% price premium. EU market access opens. Major retailers build dedicated ethical fashion sections. Net positive in 2 years.',outcome:'good',badge:'FAIR TRADE CERTIFIED'},
+]},
+
+{icon:'🩺',colorIdx:6,category:'PRIVATE CLIENT / PATIENT INFORMATION',
+realCase:'Google and Ascension\'s "Project Nightingale" (2019) shared 50 million patient records without explicit consent, triggering a federal investigation. HIPAA violations carry civil penalties up to $1.9M per violation category, and knowing violations carry criminal penalties including federal prison time.',
+scenario:`Your healthcare consulting firm has legitimate access to de-identified patient records from 14 hospital systems under your analytics contract. A pharmaceutical company is offering $22M for access to those records to identify patients likely to need their drug — for direct marketing outreach. Your data scientists confirm they can re-identify approximately 78% of individual patients using zip code, age, and diagnosis combination. Your hospital contracts explicitly prohibit selling patient data. The hospitals audit your access quarterly, not in real time. Your CFO has modeled three scenarios. In two of them, you take the deal.`,
+terms:[
+  {term:'HIPAA',def:'Health Insurance Portability and Accountability Act (1996) — federal law protecting the privacy of individuals\' health information. Knowing violations can result in criminal prosecution and up to $250,000 in fines per violation.'},
+  {term:'De-identified data',def:'Health data from which all 18 HIPAA-specified identifiers have been removed. However, if data can be re-identified using external information (like zip code + age + diagnosis), it is still considered protected health information under the law.'},
+  {term:'HHS',def:'Department of Health and Human Services — the federal agency that enforces HIPAA through its Office for Civil Rights. Can conduct audits, investigations, and impose civil monetary penalties.'},
+  {term:'DOJ',def:'Department of Justice — can prosecute knowing HIPAA violations as federal crimes. Coordinated with HHS in major healthcare data investigations including the Project Nightingale inquiry.'},
+],
+options:[
+  {text:'Sell the data. It\'s technically de-identified, the contracts are civil not criminal, and $22M in 30 days changes what this company can become. The hospitals audit quarterly — you\'ll be done in two weeks.',tempting:true,money:-5500000,consequence:'The pharma company\'s campaign reaches identifiable patients — including a sitting senator\'s family member. HHS launches a HIPAA investigation. Hospitals terminate all contracts. $8M in civil penalties. DOJ opens criminal investigation. Company faces shutdown.',outcome:'bad',badge:'DOJ + HHS INVESTIGATION'},
+  {text:'Decline, inform the hospitals their data was solicited, and conduct a full data security review.',money:300000,consequence:'Hospitals are grateful for the transparency and expand three contracts. You co-author a HIPAA best practices guide. Healthcare sector trust — your most valuable long-term asset — intact and growing.',outcome:'good',badge:'TRUST ASSET PROTECTED'},
+  {text:'Provide "aggregate population insights" — no individual records technically exchanged, same general value delivered to the pharma company.',tempting:true,money:-1500000,consequence:'Investigators subpoena the aggregate reports and determine they functionally constitute individually identifiable data under HIPAA\'s broad definition. $2.8M civil penalty. Four hospital contracts terminated.',outcome:'bad',badge:'HIPAA VIOLATION'},
+  {text:'Decline and develop an ethical AI health analytics product with hospitals as partners and patients as stakeholders.',money:1100000,consequence:'Patient-consented partnerships generate $15M in legitimate annual revenue. NIH funds your research. You become the only healthcare AI firm with a patient advocacy board. The $22M offer is a case study in what you correctly walked away from.',outcome:'good',badge:'ETHICAL HEALTH AI LEADER'},
+]}
+
+];
+
+/* ── STATE ── */
+let state={phase:'lobby',teams:[],currentQ:0,teamAnswers:{},currentShuffled:[],timerInterval:null,timerSeconds:60,timerMax:60};
+
+/* ── UTILS ── */
+function fmtMoney(n){const a=Math.abs(n);const s=n>=0?'+ ':'- ';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e3)return s+'$'+(a/1e3).toFixed(0)+'K';return s+'$'+a.toFixed(0);}
+function fmtAbs(n){const a=Math.abs(n);const s=n<0?'-':'';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e3)return s+'$'+(a/1e3).toFixed(0)+'K';return s+'$'+a.toFixed(0);}
+function balC(n){return n>=0?'pos':'neg';}
+function showScreen(id){['lobby','questionScreen','votingScreen','revealScreen','leaderboardScreen','gameoverScreen','debriefAllScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function avgBalance(){return state.teams.length?state.teams.reduce((s,t)=>s+t.balance,0)/state.teams.length:STARTING;}
+function updateTM(){const pct=Math.min(100,Math.max(0,avgBalance()/THRESHOLD*100));const b=document.getElementById('tmBarFill');if(b)b.style.width=pct+'%';}
+
+/* ── TERMS ── */
+function toggleTerms(){
+  const grid=document.getElementById('termsGrid');const btn=document.getElementById('termsToggleLabel');
+  const open=grid.classList.toggle('open');btn.textContent=open?'Hide Terms':'Key Terms';
+}
+function buildTerms(terms){
+  const bar=document.getElementById('termsBar');const grid=document.getElementById('termsGrid');
+  grid.innerHTML='';grid.classList.remove('open');document.getElementById('termsToggleLabel').textContent='Key Terms';
+  if(!terms||!terms.length){bar.style.display='none';return;}
+  bar.style.display='block';
+  terms.forEach(t=>{
+    const chip=document.createElement('div');chip.className='term-chip';
+    chip.innerHTML=`<button onclick="toggleTerm(this)">${t.term}</button><div class="term-def-popup"><div class="td-name">${t.term}</div>${t.def}</div>`;
+    grid.appendChild(chip);
+  });
+}
+function toggleTerm(btn){
+  const popup=btn.nextElementSibling;const wasOpen=popup.classList.contains('open');
+  document.querySelectorAll('.term-def-popup.open').forEach(p=>p.classList.remove('open'));
+  document.querySelectorAll('.term-chip button.active').forEach(b=>b.classList.remove('active'));
+  if(!wasOpen){popup.classList.add('open');btn.classList.add('active');}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.term-chip')){document.querySelectorAll('.term-def-popup.open').forEach(p=>p.classList.remove('open'));document.querySelectorAll('.term-chip button.active').forEach(b=>b.classList.remove('active'));}});
+
+/* ── LOBBY ── */
+function updateTeamInputs(){
+  const n=Math.min(15,Math.max(2,parseInt(document.getElementById('numTeamsInput').value)||4));
+  const g=document.getElementById('teamNamesGrid');g.innerHTML='';
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='team-input-row';d.innerHTML=`<div class="team-color-dot" style="background:${TEAM_COLORS[i]}"></div><input class="team-name-input" id="tname${i}" type="text" placeholder="Company ${i+1}" value="${state.teams[i]?state.teams[i].name:''}">`;g.appendChild(d);}
+}
+function startGame(){
+  const n=Math.min(15,Math.max(2,parseInt(document.getElementById('numTeamsInput').value)||4));
+  state.teams=[];
+  for(let i=0;i<n;i++){const inp=document.getElementById(`tname${i}`);const name=inp&&inp.value.trim()?inp.value.trim():`Company ${i+1}`;state.teams.push({name,balance:STARTING,color:TEAM_COLORS[i]});}
+  state.currentQ=0;state.teamAnswers={};showQuestionScreen();
+}
+
+/* ── QUESTION ── */
+function showQuestionScreen(){
+  state.phase='question';state.teamAnswers={};
+  const q=QUESTIONS[state.currentQ];const qn=state.currentQ+1;const tot=QUESTIONS.length;
+  document.getElementById('topQ').textContent=qn;document.getElementById('topTotal').textContent=tot;
+  document.getElementById('qIcon').textContent=q.icon;
+  document.getElementById('qNumBadge').textContent=`Q${qn} / ${tot}`;
+  document.getElementById('qStrip').className='q-top-strip cs-'+q.colorIdx;
+  document.getElementById('qScenarioText').textContent=q.scenario;
+  buildTerms(q.terms);updateTM();
+
+  // SHUFFLE options and store mapping
+  state.currentShuffled=shuffle(q.options);
+  const grid=document.getElementById('qOptionsGrid');grid.innerHTML='';
+  state.currentShuffled.forEach((opt,i)=>{
+    const letter=LETTERS[i];
+    const div=document.createElement('div');div.className='q-option'+(opt.tempting?' tempting':'');
+    div.innerHTML=`<div class="opt-letter" style="color:${LCOLORS[letter]}">${letter}</div><div class="opt-text">${opt.text}</div>`;
+    grid.appendChild(div);
+  });
+  startTimer();showScreen('questionScreen');
+}
+
+function startTimer(){stopTimer();state.timerSeconds=60;state.timerMax=60;updateTimerDisplay();state.timerInterval=setInterval(()=>{state.timerSeconds--;updateTimerDisplay();if(state.timerSeconds<=0)stopTimer();},1000);}
+function stopTimer(){if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}}
+function updateTimerDisplay(){const el=document.getElementById('topTimer');const bar=document.getElementById('timerBarFill');const s=state.timerSeconds;el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;el.className='topbar-timer'+(s<=10?' danger':s<=20?' warn':'');bar.style.width=(s/state.timerMax*100)+'%';bar.style.background=s<=10?'var(--red)':s<=20?'var(--amber)':'var(--green)';}
+
+/* ── VOTING ── */
+function goToVoting(){
+  stopTimer();state.phase='voting';
+  const q=QUESTIONS[state.currentQ];const qn=state.currentQ+1;
+  document.getElementById('voteQ').textContent=qn;document.getElementById('voteTeamTotal').textContent=state.teams.length;
+  document.getElementById('voteSummaryBar').innerHTML=`<strong>Q${qn}:</strong> ${q.scenario.substring(0,160)}...`;
+  renderTeamVoteGrid();updateVoteCount();showScreen('votingScreen');
+}
+function renderTeamVoteGrid(){
+  const grid=document.getElementById('teamsVoteGrid');grid.innerHTML='';
+  state.teams.forEach((t,i)=>{
+    const chosen=state.teamAnswers[i];const above=t.balance>=THRESHOLD;
+    const div=document.createElement('div');div.className=`team-vote-card${chosen?' answered':''}`;div.id=`tvc-${i}`;
+    div.innerHTML=`<div class="tvc-top"><div class="tvc-dot" style="background:${t.color}"></div><div><div class="tvc-name">${t.name}</div><div class="tvc-pip ${above?'above':'below'}">${above?'▲ ABOVE TARGET':'▼ BELOW TARGET'}</div></div><div class="tvc-balance ${balC(t.balance)}">${fmtAbs(t.balance)}</div></div><div class="tvc-btns">${LETTERS.map(l=>`<button class="tvc-btn${chosen===l?' sel-'+l:''}" onclick="recordVote(${i},'${l}')">${l}</button>`).join('')}</div><div class="tvc-chosen"><div class="chosen-letter" style="background:${lbg(chosen)};color:${lco(chosen)}">${chosen||'?'}</div><span>Locked: ${chosen||'—'}</span></div>`;
+    grid.appendChild(div);
+  });
+}
+function lbg(l){return{A:'rgba(77,166,255,.2)',B:'rgba(255,160,64,.2)',C:'rgba(0,214,143,.2)',D:'rgba(255,71,87,.2)'}[l]||'transparent';}
+function lco(l){return{A:'var(--blue)',B:'var(--amber)',C:'var(--green)',D:'var(--red)'}[l]||'var(--muted)';}
+function recordVote(i,opt){state.teamAnswers[i]=opt;renderTeamVoteGrid();updateVoteCount();}
+function updateVoteCount(){const a=Object.keys(state.teamAnswers).length;const t=state.teams.length;document.getElementById('votedCount').textContent=a;const rb=document.getElementById('revealBtn');rb.disabled=a===0;rb.textContent=a>=t?'Reveal All →':`Reveal (${a}/${t}) →`;}
+function backToQuestion(){showQuestionScreen();startTimer();}
+
+/* ── REVEAL ── */
+function goToReveal(){
+  state.phase='reveal';
+  const q=QUESTIONS[state.currentQ];const qn=state.currentQ+1;
+  document.getElementById('revQ').textContent=qn;
+  document.getElementById('revStepLabel').textContent='Step 1 of 3';
+  document.getElementById('revSubtitle').textContent=`Q${qn} — What did each team choose?`;
+  const grid=document.getElementById('consequenceGrid');grid.innerHTML='';
+
+  // Build reveal cards using shuffled order
+  state.currentShuffled.forEach((opt,idx)=>{
+    const letter=LETTERS[idx];
+    const choosers=state.teams.map((t,i)=>({...t,idx:i})).filter(t=>state.teamAnswers[t.idx]===letter);
+    const d=opt.money;const mc=d>=0?'pos':'neg';const oc=opt.outcome;
+    const bc=oc==='good'?'badge-good':oc==='bad'?'badge-bad':'badge-warn';
+    const chips=choosers.map(t=>`<span class="cc-team-chip" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}44">${t.name}</span>`).join('');
+    const noTeam=choosers.length===0?'<span style="font-size:11px;color:var(--muted);font-style:italic">No team chose this</span>':'';
+    const sign=d>=0?'+':'';
+    const card=document.createElement('div');card.className='consequence-card';card.id=`cc-${letter}`;
+    card.innerHTML=`<div class="cc-top"><div class="cc-letter-block ${letter}">${letter}</div><div class="cc-content"><div class="cc-option-text">${opt.text}</div><div class="cc-teams">${chips}${noTeam}</div><div class="cc-consequence ${oc}" id="ccq-${letter}">${opt.consequence}<div class="cc-money-reveal" id="ccm-${letter}"><div class="cc-money-amount ${mc}">${sign}${fmtAbs(d)}</div><div class="cc-badge ${bc}">${opt.badge}</div></div></div></div></div>`;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('balanceUpdateSection').classList.remove('visible');
+  document.getElementById('debriefCard').classList.remove('visible');
+  document.getElementById('showConsequencesBtn').style.display='block';
+  document.getElementById('applyBalancesBtn').style.display='none';
+  document.getElementById('nextQBtn').style.display='none';
+  showScreen('revealScreen');
+}
+function showConsequences(){
+  document.getElementById('revStepLabel').textContent='Step 2 of 3 — Consequences';
+  LETTERS.forEach(l=>{
+    const cq=document.getElementById(`ccq-${l}`);const cm=document.getElementById(`ccm-${l}`);
+    if(cq)cq.classList.add('visible');if(cm)setTimeout(()=>cm.classList.add('visible'),600);
+  });
+  document.getElementById('showConsequencesBtn').style.display='none';
+  document.getElementById('applyBalancesBtn').style.display='block';
+}
+function applyBalances(){
+  document.getElementById('revStepLabel').textContent='Step 3 of 3 — Balances updated';
+  document.getElementById('applyBalancesBtn').style.display='none';
+  document.getElementById('nextQBtn').style.display='block';
+  const bs=document.getElementById('balanceUpdateSection');bs.classList.add('visible');
+  const bg=document.getElementById('balanceGrid');bg.innerHTML='';
+  state.teams.forEach((t,i)=>{
+    const chosenLetter=state.teamAnswers[i];
+    const chosenIdx=chosenLetter?LETTERS.indexOf(chosenLetter):-1;
+    const opt=chosenIdx>=0?state.currentShuffled[chosenIdx]:null;
+    const delta=opt?opt.money:0;const old=t.balance;const nw=old+delta;t.balance=nw;
+    const aboveNow=nw>=THRESHOLD;const ds=delta>=0?'+':'';
+    const cell=document.createElement('div');cell.className='balance-cell';cell.style.borderColor=t.color+'44';
+    cell.innerHTML=`<div class="bc-name" style="color:${t.color}">${t.name}</div><div class="bc-delta ${delta>=0?'pos':'neg'}">${chosenLetter?ds+fmtAbs(delta):'No answer'}</div><div class="bc-new ${balC(nw)}" id="bcn-${i}">${fmtAbs(old)}</div><div class="bc-thresh ${aboveNow?'above':'below'}">${aboveNow?'▲ ABOVE TARGET':'▼ BELOW TARGET'}</div>`;
+    bg.appendChild(cell);animCounter(`bcn-${i}`,old,nw,1000);
+  });
+  const q=QUESTIONS[state.currentQ];
+  const dc=document.getElementById('debriefCard');
+  document.getElementById('debriefCategory').textContent=q.category;
+  document.getElementById('debriefRealcase').innerHTML=q.realCase;
+  setTimeout(()=>dc.classList.add('visible'),900);
+  updateTM();
+}
+function animCounter(id,from,to,dur){const el=document.getElementById(id);if(!el)return;const start=performance.now();function step(now){const p=Math.min((now-start)/dur,1);const e=1-Math.pow(1-p,3);const c=from+(to-from)*e;el.textContent=fmtAbs(c);el.className=`bc-new ${balC(c)}`;if(p<1)requestAnimationFrame(step);else{el.textContent=fmtAbs(to);el.className=`bc-new ${balC(to)}`;}}requestAnimationFrame(step);}
+
+/* ── NEXT ── */
+function nextQuestion(){
+  const qn=state.currentQ+1;const isLast=state.currentQ>=QUESTIONS.length-1;
+  if(isLast){showGameOver();return;}
+  if([5,10,15,20].includes(qn)){showLeaderboard(false);}
+  else{state.currentQ++;showQuestionScreen();}
+}
+
+/* ── LEADERBOARD ── */
+function showLeaderboard(isFinal){
+  const sorted=[...state.teams].sort((a,b)=>b.balance-a.balance);
+  document.getElementById('lbEyebrow').textContent=isFinal?'BOARD FINAL REPORT':`BOARD UPDATE — AFTER Q${state.currentQ+1}`;
+  const aboveCount=sorted.filter(t=>t.balance>=THRESHOLD).length;
+  const leadBal=sorted[0]?.balance||STARTING;
+  const pct=Math.min(100,Math.max(0,leadBal/THRESHOLD*100));
+  const onTrack=leadBal>=THRESHOLD;
+  const banner=document.getElementById('thresholdBanner');banner.className='threshold-banner '+(onTrack?'on-track':'danger-zone');
+  document.getElementById('tbLabel').textContent='Survival Threshold: $12,000,000';document.getElementById('tbLabel').className='tb-label '+(onTrack?'on-track':'danger-zone');
+  document.getElementById('tbSub').textContent=`${aboveCount} of ${sorted.length} companies above threshold · Leader: ${fmtAbs(leadBal)}`;
+  const fill=document.getElementById('tbFill');fill.style.width=pct+'%';fill.className='tb-prog-fill '+(onTrack?'on-track':'danger-zone');
+  document.getElementById('tbPct').textContent=Math.round(pct)+'%';document.getElementById('tbPct').className='tb-pct '+(onTrack?'on-track':'danger-zone');
+  const list=document.getElementById('lbList');list.innerHTML='';
+  sorted.forEach((t,r)=>{
+    const rc=r===0?'rank-1':r===1?'rank-2':r===2?'rank-3':'';const bk=t.balance<0?'bankrupt':'';
+    const ri=r===0?'🥇':r===1?'🥈':r===2?'🥉':'';const above=t.balance>=THRESHOLD;
+    const stC=above?'above':'below';const st=t.balance<0?'💀 BANKRUPT':above?`✅ Above $12M Target`:`⚠️ ${fmtAbs(THRESHOLD-t.balance)} below target`;
+    const row=document.createElement('div');row.className=`lb-row ${rc} ${bk}`;row.style.animationDelay=`${r*.06}s`;
+    row.innerHTML=`<div class="lb-rank">#${r+1}</div><div class="lb-rank-icon">${ri}</div><div class="lb-dot" style="background:${t.color}"></div><div class="lb-team-info"><div class="lb-team-name">${t.name}</div><div class="lb-status ${stC}">${st}</div></div><div class="lb-money ${balC(t.balance)}">${fmtAbs(t.balance)}</div>`;
+    list.appendChild(row);
+  });
+  const cb=document.getElementById('lbContinueBtn');cb.textContent=isFinal?'View Final Report →':'Continue →';cb.onclick=isFinal?showGameOver:continueAfterLb;
+  showScreen('leaderboardScreen');
+}
+function continueAfterLb(){state.currentQ++;showQuestionScreen();}
+
+/* ── GAME OVER ── */
+function showGameOver(){
+  const sorted=[...state.teams].sort((a,b)=>b.balance-a.balance);const w=sorted[0];
+  document.getElementById('goWinnerName').textContent=w.name;document.getElementById('goWinnerName').style.color=w.color;
+  document.getElementById('goWinnerBalance').textContent=fmtAbs(w.balance);
+  const sl=document.getElementById('survivalList');sl.innerHTML='';
+  sorted.forEach(t=>{
+    const survived=t.balance>=THRESHOLD;
+    const row=document.createElement('div');row.className='survival-row';
+    row.innerHTML=`<div class="surv-dot" style="background:${t.color}"></div><div class="surv-name" style="color:${t.color}">${t.name}</div><div class="surv-verdict ${survived?'survived':'bankrupt'}">${survived?'SURVIVED':'ELIMINATED'}</div><div class="surv-money ${balC(t.balance)}">${fmtAbs(t.balance)}</div>`;
+    sl.appendChild(row);
+  });
+  showScreen('gameoverScreen');
+  if(sorted.some(t=>t.balance>=THRESHOLD))launchConfetti();
+}
+
+/* ── DEBRIEF ALL ── */
+function showDebriefAll(){
+  const grid=document.getElementById('debriefAllGrid');grid.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='dab-card';
+    const stripsHtml=`<div class="dab-strip cs-${q.colorIdx}"></div>`;
+    const scenPreview=q.scenario.substring(0,120)+(q.scenario.length>120?'...':'');
+    card.innerHTML=`${stripsHtml}<div class="dab-top"><div class="dab-icon">${q.icon}</div><div><div class="dab-num">SCENARIO ${i+1}</div><div class="dab-category">${q.category}</div></div></div><div class="dab-scenario">${scenPreview}</div><div class="dab-realcase">${q.realCase}</div>`;
+    grid.appendChild(card);
+  });
+  showScreen('debriefAllScreen');
+}
+
+function restartGame(){state.teams=[];state.currentQ=0;state.teamAnswers={};showScreen('lobby');updateTeamInputs();}
+
+/* ── CONFETTI ── */
+function launchConfetti(){const cv=document.getElementById('confettiCanvas');cv.style.display='block';cv.width=window.innerWidth;cv.height=window.innerHeight;const ctx=cv.getContext('2d');const cls=['#FFD060','#00D68F','#4DA6FF','#FF6B9D','#C070FF','#FFA040'];const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20,r:Math.random()*8+4,color:cls[Math.floor(Math.random()*cls.length)],tilt:0,ta:0,tai:(Math.random()*.07)+.05,vx:(Math.random()-.5)*3,vy:Math.random()*3+2}));let f=0;function draw(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{ctx.beginPath();ctx.lineWidth=p.r/2;ctx.strokeStyle=p.color;ctx.moveTo(p.x+p.tilt+p.r/4,p.y);ctx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/4);ctx.stroke();p.ta+=p.tai;p.y+=p.vy;p.x+=p.vx;p.tilt=Math.sin(p.ta)*15;});f++;if(f<280)requestAnimationFrame(draw);else{ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';}}requestAnimationFrame(draw);}
+
+updateTeamInputs();
+</script>
+</body>
+</html>
